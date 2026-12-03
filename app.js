@@ -8,7 +8,8 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ================= LET ================= */
 let seed=load('mcdu-seed',null);if(seed==null)seed=Math.floor(Math.random()*1e9);
-let F=generate(seed);
+let lvl=load('mcdu-lvl','beg');
+let F=generate(seed,lvl);
 const blankT=()=>({pax:0,cargo:0,fuel:0,loaded:null});
 const blank=()=>({page:'MENU',sp:'',msg:null,msgC:'w',
  from:null,to:null,altn:null,flt:null,ci:null,fl:null,flTemp:null,tropo:36090,
@@ -16,14 +17,16 @@ const blank=()=>({page:'MENU',sp:'',msg:null,msgC:'w',
  vor1:null,vor2:null,crs1:null,crs2:null,ilsMan:null,ilsCrs:null,adf1:null,adf2:null,
  taxi:200,taxiE:false,zfw:null,zfwcg:null,block:null,rsvF:null,rsvP:5,altnF:null,finF:null,finT:30,minDest:null,tw:0,twE:false,fobMan:null,
  v1:null,vr:null,v2:null,taE:false,ta:null,thrE:false,thr:null,acc:null,flaps:null,ths:null,flex:null,
- qnh:null,temp:null,wdir:null,wspd:null,vappMan:null,baro:null,radio:null,ldg:'FULL',phase:'TO',eng:false,air:false});
+ qnh:null,temp:null,wdir:null,wspd:null,vappMan:null,baro:null,radio:null,ldg:'FULL',phase:'TO',eng:false,air:false,t0:Date.now(),evald:false});
 let S=Object.assign(blank(),load('mcdu-state',{}),{msg:null,sp:''});
 let T=Object.assign(blankT(),load('mcdu-tablet',{}));
 if(load('mcdu-state-seed',null)!==seed){S=blank();T=blankT()}
 const R0=rngOf(seed^0x5bd1e995),initFuel=Math.round((2500+R0()*6000)/10)*10;
-let hints=load('mcdu-hints',false),tab='help';
-const save=()=>{store('mcdu-state',S);store('mcdu-tablet',T);store('mcdu-seed',seed);store('mcdu-state-seed',seed);store('mcdu-hints',hints)};
-function newFlight(s){seed=s!=null?s:Math.floor(Math.random()*1e9);F=generate(seed);S=blank();T=blankT();draw()}
+let hints=load('mcdu-hints',true),tab='help';
+let LS=Object.assign({on:false,i:0},load('mcdu-lesson',{}));
+const H_ON=()=>lvl!=='exp'&&hints;
+const save=()=>{store('mcdu-state',S);store('mcdu-tablet',T);store('mcdu-seed',seed);store('mcdu-state-seed',seed);store('mcdu-hints',hints);store('mcdu-lvl',lvl);store('mcdu-lesson',LS)};
+function newFlight(s){seed=s!=null?s:Math.floor(Math.random()*1e9);F=generate(seed,lvl);S=blank();T=blankT();draw()}
 
 /* ================= VÝPOČTY ================= */
 const t1=kg=>kg==null?null:(Math.round(kg/100)/10).toFixed(1);
@@ -67,7 +70,7 @@ function draw(){clr();(PAGES[S.page]||PAGES.MENU).r();
  put(13,S.msg!=null?S.msg:S.sp,{c:S.msg!=null?S.msgC:'w'});
  $('screen').innerHTML=G.map(row=>'<div class="row">'+row.map(z=>z.ch==='#'?'<span class="box"></span>':'<span class="'+z.c+(z.s?' s':'')+'">'+esc(z.ch)+'</span>').join('')+'</div>').join('');
  document.querySelectorAll('.k.pg').forEach(b=>b.classList.toggle('on',b.dataset.p===pageKey()));
- renderSide();save()}
+ lessonTick();renderSide();hlTargets();lvlUI();save()}
 function pageKey(){const p=S.page;if(p.startsWith('INIT')||p==='ROUTE')return 'INIT';if(['FPLN','DEP','ARR'].includes(p))return 'FPLN';if(p==='PERF')return 'PERF';return p}
 const say=(m,c='w')=>{S.msg=m;S.msgC=c};
 const take=()=>{const v=S.sp;S.sp='';return v};
@@ -98,7 +101,7 @@ PAGES.INITA={r(){C(0,'INIT');put(0,'←→',{x:21});
    if(m[1]){const f=+m[1];if(f<10||f>398)return say('ENTRY OUT OF RANGE');S.fl=f}
    if(m[2]!=null){if(S.fl==null)return say('NOT ALLOWED');S.flTemp=+m[2]}take();return}
   if(k==='R6'){if(!/^\d{4,5}$/.test(v))return say('FORMAT ERROR');const t=+v;if(t<1000||t>60000)return say('ENTRY OUT OF RANGE');take();S.tropo=t;return}
-  if(k==='R2')return initRequest();
+  if(k==='R2'){if(lvl==='exp'||LS.on)return say('NOT ALLOWED');return initRequest()}
   if(k==='R3'||k==='R5')return say('NOT AVAILABLE');
   say('NOT ALLOWED')},
  slew(){S.page=S.eng?'FUEL':'INITB'}};
@@ -331,7 +334,7 @@ $('bReset').onclick=()=>{S=blank();T=blankT();draw()};
 $('bNew').onclick=()=>newFlight();
 
 /* ================= BOČNÍ PANEL ================= */
-const v=(x)=>hints?`<code>${x}</code>`:'<span class="note">najdi v OFP</span>';
+const v=(x)=>H_ON()?`<code>${x}</code>`:'<span class="note">najdi v OFP</span>';
 const kt=n=>(n/1000).toFixed(1);
 function help(){const p=S.page,hw=F.wc<0?'HD'+String(-F.wc).padStart(3,'0'):'TL'+String(F.wc).padStart(3,'0');
  const tbl=(h,rows)=>`<table class="stack"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -347,7 +350,7 @@ function help(){const p=S.page,hw=F.wc<0?'HD'+String(-F.wc).padStart(3,'0'):'TL'
   '<p class="note">Kontrola: TOW má sedět s ESTIMATED TOW, EXTRA ≈ EXTRA z OFP. TRIP se spočítá přesně až po vložení celé trasy bez diskontinuity.</p>'],
  FUEL:['FUEL PRED – kontrola paliva','<p>Před nahozením motorů je prázdná. Po nahození nahradí INIT B a bere <b>skutečné palivo z nádrží</b> – tedy to, co jsi naložil v tabletu. Když v tabletu nic nenaložíš, je v nádržích náhodné množství z minula!</p>'+tbl(['Řádek','Co','Pozor když'],[
   ['1L–1R','Cíl · čas · EFOB','EFOB je <b class="mid">oranžové</b> = pod MIN DEST FOB → nevzlétat'],['6L','MIN DEST FOB = ALTN + FINAL','–'],['4R','FOB z nádrží','nesedí s BLOCK → špatně natankováno'],['6R','EXTRA','záporné = chybí palivo']])],
- FPLN:['F-PLN – kudy','<ol><li>1L u '+(S.from||'odletu')+' → dráha a SID → <b>6R INSERT</b>.</li><li>6L u cíle → přiblížení, pak vpravo STAR → <b>6R INSERT</b>.</li><li><b>CLR</b> + boční tlačítko u <b>F-PLN DISCONTINUITY</b> → DCT.</li></ol>'+(hints?`<p>Trasa: <code>${F.route}</code></p>`:'<p class="note">Dráhu, SID a STAR najdeš v OFP v sekci ROUTE.</p>')],
+ FPLN:['F-PLN – kudy','<ol><li>1L u '+(S.from||'odletu')+' → dráha a SID → <b>6R INSERT</b>.</li><li>6L u cíle → přiblížení, pak vpravo STAR → <b>6R INSERT</b>.</li><li><b>CLR</b> + boční tlačítko u <b>F-PLN DISCONTINUITY</b> → DCT.</li></ol>'+(H_ON()?`<p>Trasa: <code>${F.route}</code></p>`:'<p class="note">Dráhu, SID a STAR najdeš v OFP v sekci ROUTE.</p>')],
  DEP:['Odlety',`<p>Vyber dráhu podle OFP (ROUTE / TAKEOFF DATA), pak SID. Žlutě = dočasné, potvrď <b>6R INSERT</b>.</p>`],
  ARR:['Přílety','<p>Vlevo přiblížení (ILS + dráha z ROUTE), pak <b>vpravo</b> STAR, nakonec <b>6R INSERT</b>.</p>'],
  RAD:['RAD NAV – majáky',tbl(['LSK','Pole','Napiš','Pozn.'],[['1L/1R','VOR',v(F.vorDep.id),'CHART INFO v OFP'],['3L','ILS','nic','po výběru dráhy se naladí samo'],['5L/5R','ADF','<code>/350</code>','kHz 190–1750']])],
@@ -356,7 +359,7 @@ function help(){const p=S.page,hw=F.wc<0?'HD'+String(-F.wc).padStart(3,'0'):'TL'
   ['APPR 1L','QNH',v(F.wa.qnh),'LANDING DATA PQNH'],['APPR 2L','TEMP',v(F.wa.oat),'POAT'],['APPR 3L','MAG WIND',v(String(F.wa.wdir).padStart(3,'0')+'/'+String(F.wa.wspd).padStart(2,'0')),'PWIND (M = magneticky)'],
   ['APPR 2R','BARO',v(F.apprs[F.rwyArr].da),'CHART INFO – DA'],['APPR 5R','LDG CONF','FULL','vybrané = bez hvězdičky']])+'<p class="note">APPR = 6R NEXT PHASE 4×. F/S/O a VLS jsou orientační výpočet z hmotnosti.</p>'],
  NA:['Nedostupná stránka','<p>V cvičném MCDU jsou INIT, F-PLN, RAD NAV, PERF a FUEL PRED.</p>']};
- const h=H[p]||H.NA;return `<h2>${h[0]}</h2>${h[1]}<label class="chk"><input type="checkbox" id="hintT" ${hints?'checked':''}> Ukazovat hodnoty z OFP v nápovědě</label><h3>Ovládání</h3><p class="note">CLR maže znak; při prázdném scratchpadu napíše „CLR“ a boční tlačítko pak pole vymaže. Na PC piš z klávesnice (Backspace = CLR, šipky = ← → ↑ ↓).</p>`}
+ const h=H[p]||H.NA;return `<h2>${h[0]}</h2>${h[1]}${lvl==='exp'?'<p class="note">Úroveň Expert: nápověda bez hodnot, INIT REQUEST zakázán, kontrola až po vyhodnocení.</p>':`<label class="chk"><input type="checkbox" id="hintT" ${hints?'checked':''}> Ukazovat hodnoty z OFP v nápovědě</label>`}<h3>Ovládání</h3><p class="note">CLR maže znak; při prázdném scratchpadu napíše „CLR“ a boční tlačítko pak pole vymaže. Na PC piš z klávesnice (Backspace = CLR, šipky = ← → ↑ ↓).</p>`}
 function tabletPane(){const l=T.loaded,pay=T.pax*TAB_PAX_LBS+T.cargo,zf=Math.round(BEW*LBS)+pay,cg=tabCG();
  return `<h2>Tablet – Payload & Fuel</h2><p class="note">Zjednodušený tablet podle výchozího A320neo v MSFS 2024: počítá v <b>librách</b> a <b>150 lbs na cestujícího</b> (včetně zavazadel). Chybějící náklad dorovnej v Cargo.</p>
  <div class="tab-form"><label>Passengers (max 180)<input id="tPax" type="number" inputmode="numeric" min="0" max="180" value="${T.pax}"></label>
@@ -365,7 +368,7 @@ function tabletPane(){const l=T.loaded,pay=T.pax*TAB_PAX_LBS+T.cargo,zf=Math.rou
  <table><tbody><tr><td>Empty weight</td><td class="n">${Math.round(BEW*LBS).toLocaleString('cs')} lbs</td></tr><tr><td>Total payload</td><td class="n">${pay.toLocaleString('cs')} lbs</td></tr><tr><td><b>Zero fuel weight</b></td><td class="n"><b>${zf.toLocaleString('cs')} lbs</b> = ${(zf/LBS/1000).toFixed(2)} t</td></tr><tr><td>Est. takeoff weight</td><td class="n">${(zf+T.fuel).toLocaleString('cs')} lbs</td></tr></tbody></table>
  <button class="btn pri" id="tLoad">LOAD AIRCRAFT</button>
  <p>${l?`<span class="ok">Naloženo:</span> ${l.pax} pax · cargo ${l.cargo} lbs · palivo ${l.fuel} lbs (${(l.fuel/LBS).toFixed(0)} kg)<br>Mass and balance → <b>Center of gravity ${cg.toFixed(1)} % MAC</b>`:'<span class="bad">Zatím nic nenaloženo</span> – v nádržích je zbytek paliva z minula.'}</p>
- <p class="note">Převod: kg × 2,2046 = lbs. Kolik lbs potřebuješ? Payload z OFP ${hints?`(${(F.payload).toLocaleString('cs')} kg = ${Math.round(F.payload*LBS).toLocaleString('cs')} lbs)`:''} · palivo BLOCK FUEL ${hints?`(${F.block} kg = ${Math.round(F.block*LBS).toLocaleString('cs')} lbs)`:''}</p>`}
+ <p class="note">Převod: kg × 2,2046 = lbs. Kolik lbs potřebuješ? Payload z OFP ${H_ON()?`(${(F.payload).toLocaleString('cs')} kg = ${Math.round(F.payload*LBS).toLocaleString('cs')} lbs)`:''} · palivo BLOCK FUEL ${H_ON()?`(${F.block} kg = ${Math.round(F.block*LBS).toLocaleString('cs')} lbs)`:''}</p>`}
 const near=(a,b,t)=>a!=null&&b!=null&&Math.abs(a-b)<=t;
 function checks(){const t=tlbsKg(),cg=tabCG(),efob=(()=>{const tr=trip(),fo=S.eng?fob():S.block;return tr==null||fo==null?null:fo-(S.air?0:S.taxi)-tr})();
  return[
@@ -383,23 +386,105 @@ function checks(){const t=tlbsKg(),cg=tabCG(),efob=(()=>{const tr=trip(),fo=S.en
  ['PERF APPR','QNH',F.wa.qnh,String(S.qnh)===String(F.wa.qnh)],['PERF APPR','TEMP',F.wa.oat,S.temp===F.wa.oat],['PERF APPR','MAG WIND',String(F.wa.wdir).padStart(3,'0')+'/'+String(F.wa.wspd).padStart(2,'0'),S.wdir===F.wa.wdir&&S.wspd===F.wa.wspd],
  ['PERF APPR','BARO (DA)',F.apprs[F.rwyArr].da,near(S.baro,F.apprs[F.rwyArr].da,10)],['PERF APPR','LDG CONF','FULL',S.ldg==='FULL'],
  ['Bezpečnost','EFOB ≥ MIN DEST FOB','po nahození motorů',S.eng&&efob!=null&&minDest()!=null&&efob>=minDest()-50,S.eng&&efob!=null&&minDest()!=null&&efob<minDest()-50?'EFOB je oranžové – s tímhle palivem nevzlétej!':'']]}
-function chkPane(){const c=checks(),ok=c.filter(x=>x[3]).length;
- return `<h2>Kontrola podle OFP</h2><div class="score ${ok===c.length?'ok':ok>c.length*0.6?'mid':'bad'}">${ok} / ${c.length}</div><p class="note">Obnovuje se průběžně.</p>
- <table class="stack"><thead><tr><th>Kde</th><th>Pole</th><th>Má být</th><th>Stav</th></tr></thead><tbody>${c.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td><code>${x[2]}</code></td><td class="${x[3]?'ok':'bad'}">${x[3]?'✓ správně':'✗ chybí / špatně'}${x[4]?`<br><span class="bad" style="font-weight:400">${x[4]}</span>`:''}</td></tr>`).join('')}</tbody></table>`}
+function chkPane(){const c=checks(),ok=c.filter(x=>x[3]).length,hist=load('mcdu-hist',[]);
+ const histT=hist.length?`<h3>Historie</h3><table class="stack"><thead><tr><th>Datum</th><th>Let</th><th>Úroveň</th><th>Body</th><th>Čas</th></tr></thead><tbody>${hist.map(h=>`<tr><td>${h.d}</td><td>${h.r}</td><td>${LVN[h.l]}</td><td class="n">${h.s}/${h.n}</td><td class="n">${h.t}</td></tr>`).join('')}</tbody></table>`:'';
+ const evb=`<button class="btn pri" id="bEval">${S.evald?'Vyhodnoceno ✓ (uložit znovu)':'Vyhodnotit let'}</button>`;
+ if(lvl==='exp'&&!S.evald)return `<h2>Kontrola</h2><p>Na úrovni <b>Expert</b> uvidíš výsledek až po dokončení přípravy. Až budeš mít hotovo (ideálně i po nahození motorů), zmáčkni:</p>${evb}${histT}`;
+ return `<h2>Kontrola podle OFP</h2>${evb}<div class="score ${ok===c.length?'ok':ok>c.length*0.6?'mid':'bad'}">${ok} / ${c.length}</div><p class="note">Obnovuje se průběžně.</p>
+ <table class="stack"><thead><tr><th>Kde</th><th>Pole</th><th>Má být</th><th>Stav</th></tr></thead><tbody>${c.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td><code>${x[2]}</code></td><td class="${x[3]?'ok':'bad'}">${x[3]?'✓ správně':'✗ chybí / špatně'}${x[4]?`<br><span class="bad" style="font-weight:400">${x[4]}</span>`:''}</td></tr>`).join('')}</tbody></table>${histT}`}
 function ofpPane(){return `<h2>OFP – ${F.fltNo} ${F.from} → ${F.to}</h2><p class="note">Letiště a dráhy jsou skutečné, procedury, frekvence a počasí jsou vymyšlené pro trénink. Not for real world navigation.</p><button class="btn" id="cpy">Kopírovat OFP</button><pre class="ofp">${ofpText(F).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre>`}
 function renderSide(){
  $('bEng').textContent=S.eng?'Vypnout motory':'Nahodit motory';$('bTo').disabled=!S.eng;$('bTo').textContent=S.air?'Zpět na zem':'Vzlet';
- $('status').textContent=S.air?'Ve vzduchu – RTE RSV se přesunula do EXTRA':S.eng?'Motory běží – INIT B je teď FUEL PRED (palivo z nádrží)':'Motory vypnuté – letadlo na stojánce';
+ $('status').innerHTML=`${LVN[lvl]} · čas <span id="timer">${elapsed()}</span> · `+(S.air?'Ve vzduchu – RTE RSV se přesunula do EXTRA':S.eng?'Motory běží – INIT B je teď FUEL PRED (palivo z nádrží)':'Motory vypnuté – letadlo na stojánce');
  $('fltTitle').textContent=`${F.fltNo} · ${F.A.n} (${F.from}) → ${F.B.n} (${F.to})`;
  $('fltSub').textContent=`${F.dist} NM · FL${String(F.fl).padStart(3,'0')} · ${F.pax} pax · odlet dráha ${F.rwyDep}${F.wd.wet?' (mokrá)':''} · let č. ${F.seed}`;
  const p=$('pane');const ae=document.activeElement,aid=ae&&ae.id;
  if(tab==='help')p.innerHTML=help();else if(tab==='ofp')p.innerHTML=ofpPane();else if(tab==='tab')p.innerHTML=tabletPane();else p.innerHTML=chkPane();
  const h=$('hintT');if(h)h.onchange=()=>{hints=h.checked;draw()};
  const c=$('cpy');if(c)c.onclick=()=>{try{navigator.clipboard.writeText(ofpText(F)).then(()=>{c.textContent='Zkopírováno ✓'},()=>{c.textContent='Kopírování nejde'})}catch(e){c.textContent='Kopírování nejde'}};
- for(const [id,key] of [['tPax','pax'],['tCargo','cargo'],['tFuel','fuel']]){const el=$(id);if(el)el.oninput=()=>{let n=Math.max(0,Math.round(+el.value||0));if(key==='pax')n=Math.min(180,n);T[key]=n;renderSide();const e2=$(id);if(e2){e2.focus();const L=e2.value.length;try{e2.setSelectionRange(L,L)}catch(_){}}save()}}
+ for(const [id,key] of [['tPax','pax'],['tCargo','cargo'],['tFuel','fuel']]){const el=$(id);if(el){el.onchange=()=>{draw()};el.oninput=()=>{let n=Math.max(0,Math.round(+el.value||0));if(key==='pax')n=Math.min(180,n);T[key]=n;renderSide();const e2=$(id);if(e2){e2.focus();const L=e2.value.length;try{e2.setSelectionRange(L,L)}catch(_){}}save()}}}
  const tl=$('tLoad');if(tl)tl.onclick=()=>{T.loaded={pax:T.pax,cargo:T.cargo,fuel:T.fuel};draw()};
+ const be=$('bEval');if(be)be.onclick=evaluate;
  if(aid&&$(aid)&&aid[0]==='t'&&aid!=='tLoad'){}}
-for(const [id,t] of [['t-help','help'],['t-ofp','ofp'],['t-tab','tab'],['t-chk','chk']])$(id).onclick=()=>{tab=t;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.id===id));renderSide()};
+/* ================= ÚROVNĚ, VÝUKA, VYHODNOCENÍ ================= */
+const LVN={beg:'Začátečník',mid:'Pokročilý',exp:'Expert'};
+const lbs=kg=>Math.round(kg*LBS);
+const pad3=n=>String(n).padStart(3,'0');
+function lessonSteps(){
+ const hw=(F.wc<0?'HD':'TL')+pad3(Math.abs(F.wc)),dep=ends(F.from).indexOf(F.rwyDep),arr=ends(F.to).indexOf(F.rwyArr),cg=tabCG(),cgS=cg!=null?cg.toFixed(1):'CG';
+ const tp=F.pax*TAB_PAX_LBS,cargoNeed=Math.max(0,lbs(F.payload)-tp);
+ return[
+ {t:'Zapni letový počítač',d:'MCDU po zapnutí ukáže menu systémů. Ty budeš programovat FMGC – letový počítač, který řídí navigaci a výkony.',a:'Zmáčkni boční tlačítko <b>1L</b> u <code>&lt;FMGC</code>.',h:['L1'],c:()=>S.page!=='MENU'},
+ {t:'Odkud a kam',d:'Letiště se zadávají 4písmennými kódy ICAO, odlet a cíl odděluje lomítko.',o:'hlavička OFP – řádek ATC C/S',a:`Napiš <code>${F.from}/${F.to}</code> a zmáčkni <b>1R</b>.`,h:['R1'],c:()=>S.from===F.from&&S.to===F.to},
+ {t:'Firemní trasa',d:'MCDU nabídne uložené firemní trasy. Žádnou nemáme, trasu poskládáme ručně.',a:'Zmáčkni <b>6L &lt;RETURN</b>.',h:['L6'],c:()=>S.from&&S.page!=='ROUTE'},
+ {t:'Náhradní letiště',d:'Kam poletíš, když v cíli nepůjde přistát (počasí, zavřená dráha). Počítač podle něj spočítá palivo na odlet.',o:'řádek ALTN',a:`Napiš <code>${F.altn}</code> → <b>2L</b>.`,h:['L2'],c:()=>S.altn===F.altn},
+ {t:'Číslo letu',d:'Jen identifikace letu – na výpočty nemá vliv.',o:'ATC C/S',a:`Napiš <code>${F.fltNo}</code> → <b>3L</b>.`,h:['L3'],c:()=>S.flt===F.fltNo},
+ {t:'Cost Index',d:'Kompromis mezi rychlostí a spotřebou: 0 = nejúspornější, vyšší číslo = rychlejší let a vyšší spotřeba.',o:'CI na řádku ATC C/S',a:`Napiš <code>${F.ci}</code> → <b>5L</b>.`,h:['L5'],c:()=>S.ci===F.ci},
+ {t:'Letová hladina',d:`Cestovní výška ve stovkách stop: FL${pad3(F.fl)} = ${F.fl*100} ft. Teplotu v hladině počítač odhadne sám, nebo ji zadáš za lomítko.`,o:`FL STEPS …/0${pad3(F.fl)}/…`,a:`Napiš <code>${pad3(F.fl)}</code> → <b>6L</b>.`,h:['L6'],c:()=>S.fl===F.fl},
+ {t:'Letový plán',d:'Teď počítači řekneš, KUDY poletíš.',a:'Zmáčkni klávesu <b>F-PLN</b>.',h:['k:FPLN'],c:()=>['FPLN','DEP','ARR'].includes(S.page)||S.sid},
+ {t:'Odlety',d:'Boční tlačítko u letiště odletu otevře seznam drah a odletových tratí.',a:`Zmáčkni <b>1L</b> u <code>${F.from}</code>.`,h:['L1'],c:()=>S.page==='DEP'||S.sid},
+ {t:'Dráha odletu',d:'Startuje se proti větru, proto dráhu určuje vítr. V reálu ji přidělí ATC.',o:`ROUTE: ${F.from}/${F.rwyDep}`,a:`Vyber dráhu <code>${F.rwyDep}</code> – tlačítko <b>${dep+2}L</b>.`,h:['L'+(dep+2)],c:()=>(S.page==='DEP'&&S.tmp&&S.tmp.rwy===F.rwyDep)||S.rwy===F.rwyDep},
+ {t:'Odletová trať (SID)',d:'SID je předepsaná cesta z dráhy na první bod trati. Žlutá barva = zatím jen dočasný výběr.',o:`ROUTE: ${F.sid}`,a:`Zmáčkni <b>3L</b> u <code>${F.sid}</code>.`,h:['L3'],c:()=>(S.page==='DEP'&&S.tmp&&S.tmp.sid===F.sid)||S.sid===F.sid},
+ {t:'Vlož odlet',d:'Dokud nezmáčkneš INSERT, nic se neuloží.',a:'Zmáčkni <b>6R INSERT*</b>.',h:['R6'],c:()=>S.sid===F.sid&&S.rwy===F.rwyDep},
+ {t:'Přílety',d:'Teď cíl: přiblížení na dráhu a příletová trať (STAR).',a:`Zmáčkni <b>6L</b> u cíle <code>${F.to}</code> (dole).`,h:['L6'],c:()=>S.page==='ARR'||S.star},
+ {t:'Přiblížení',d:'ILS je přesné přístrojové přiblížení – vede letadlo po kurzu i po sestupové rovině až k dráze.',o:`ROUTE: …${F.to}/${F.rwyArr}`,a:`Vyber <code>${F.appr}</code> – tlačítko <b>${arr+2}L</b>.`,h:['L'+(arr+2)],c:()=>(S.page==='ARR'&&S.tmp&&S.tmp.appr===F.appr)||S.appr===F.appr},
+ {t:'Příletová trať (STAR)',d:'STAR vede z trati k přiblížení. Seznam STAR je na pravé straně.',o:`ROUTE: ${F.star}`,a:`Zmáčkni <b>3R</b> u <code>${F.star}</code>.`,h:['R3'],c:()=>(S.page==='ARR'&&S.tmp&&S.tmp.star===F.star)||S.star===F.star},
+ {t:'Vlož přílet',d:'',a:'Zmáčkni <b>6R INSERT*</b>.',h:['R6'],c:()=>S.star===F.star&&S.appr===F.appr},
+ {t:'Diskontinuita',d:`Mezi koncem SID (${F.exitFix}) a začátkem STAR (${F.entryFix}) počítač neví, jak letět. V OFP je mezi nimi DCT = přímo. Smazáním diskontinuity vznikne přímý let.`,o:`ROUTE: ${F.exitFix} DCT ${F.entryFix}`,a:'Zmáčkni <b>CLR</b> (ve scratchpadu se objeví CLR), pak boční tlačítko u <b>F-PLN DISCONTINUITY</b>.',h:['k:CLR','disc'],c:()=>S.ins&&!S.disc&&S.sid===F.sid&&S.star===F.star},
+ {t:'Tablet – lidé a náklad',d:`Než začneš počítat hmotnosti, musíš letadlo naložit. Tablet počítá v librách a 150 lbs na cestujícího. OFP chce payload ${F.payload.toLocaleString('cs')} kg × 2,2046 = <b>${lbs(F.payload).toLocaleString('cs')} lbs</b>. ${F.pax} pax × 150 = ${tp.toLocaleString('cs')} lbs → zbytek <b>${cargoNeed.toLocaleString('cs')} lbs</b> dej do Cargo.`,o:'WEIGHTS: PAX a PAYLOAD',a:`Otevři záložku <b>Tablet</b>: Passengers <code>${F.pax}</code>, Cargo <code>${cargoNeed}</code>.`,h:['tab:tab'],c:()=>T.pax===F.pax&&Math.abs(tp+T.cargo-lbs(F.payload))<330},
+ {t:'Tablet – palivo',d:`BLOCK FUEL ${F.block.toLocaleString('cs')} kg × 2,2046 = <b>${lbs(F.block).toLocaleString('cs')} lbs</b>.`,o:'PLANNED FUEL → BLOCK FUEL',a:`Block fuel <code>${lbs(F.block)}</code>, pak <b>LOAD AIRCRAFT</b>.`,h:['tab:tab','#tLoad'],c:()=>{const t=tlbsKg();return t&&Math.abs(t.fuel-F.block)<=100&&Math.abs(t.pay-F.payload)<=150}},
+ {t:'Stránka INIT B',d:'Na INIT B počítači řekneš hmotnost a palivo. Z nich spočítá spotřebu, rezervy a rychlosti.',a:'Zmáčkni <b>INIT</b> a pak šipku <b>→</b>.',h:['k:INIT','k:sR'],c:()=>S.page==='INITB'||S.page==='FUEL'},
+ {t:'ZFW a těžiště',d:'ZFW = prázdné letadlo + lidé + kufry, BEZ paliva. Pozor na pasti: BEW 42 500 je prázdné letadlo a MAXIMUM je limit. Těžiště (CG) v OFP není, je v tabletu.',o:`ESTIMATED ZFW ${F.zfw} · CG z tabletu`,a:`Napiš <code>${kt(F.zfw)}/${cgS}</code> → <b>1R</b>.`,h:['R1'],c:()=>near(S.zfw,F.zfw,150)&&S.zfwcg!=null},
+ {t:'Palivo celkem (BLOCK)',d:'Všechno palivo v nádržích při odjezdu od stojánky.',o:'BLOCK FUEL',a:`Napiš <code>${kt(F.block)}</code> → <b>2R</b>.`,h:['R2'],c:()=>near(S.block,F.block,60)},
+ {t:'Pojíždění (TAXI)',d:'Palivo spotřebované při pojíždění na dráhu.',o:'TAXI',a:`Napiš <code>${kt(F.taxi)}</code> → <b>1L</b>.`,h:['L1'],c:()=>S.taxiE&&near(S.taxi,F.taxi,60)},
+ {t:'Traťová rezerva',d:'Rezerva na nečekané věci (objížďky, vítr). V OFP jako CONT 15 MIN. Bez ní počítač dosadí jen 5 % tripu.',o:'CONT 15 MIN',a:`Napiš <code>${kt(F.cont)}</code> → <b>3L</b>.`,h:['L3'],c:()=>near(rsv(),F.cont,70)},
+ {t:'Palivo na náhradní letiště',d:'Kolik paliva potřebuješ na přelet z cíle na náhradní letiště.',o:`ALTN ${F.altn}`,a:`Napiš <code>${kt(F.altF)}</code> → <b>4L</b>.`,h:['L4'],c:()=>near(altnFuel(),F.altF,70)&&S.altnF!=null},
+ {t:'Finální rezerva',d:'30 minut kroužení. Na tu se nesahá, s ní musíš vždy přistát.',o:'FINRES',a:`Napiš <code>${kt(F.fin)}</code> → <b>5L</b>.`,h:['L5'],c:()=>near(finFuel(),F.fin,70)&&S.finF!=null},
+ {t:'Vítr na trati',d:'Průměrná složka větru na trati. V OFP: M = proti (headwind → HD), P = do zad (tailwind → TL).',o:`AVG W/C ${(F.wc>=0?'P':'M')+pad3(Math.abs(F.wc))}`,a:`Napiš <code>${hw}</code> → <b>5R</b>.`,h:['R5'],c:()=>S.tw===F.wc},
+ {t:'Kontrola hmotností',m:1,d:'TOW (vzletová hmotnost) vpravo na 4R musí sedět s OFP. Když nesedí, máš chybu v ZFW nebo v BLOCK. EXTRA vpravo dole má být zhruba jako EXTRA v OFP.',o:`ESTIMATED TOW ${F.tow}`,a:'Porovnej TOW s OFP a zmáčkni <b>Dál</b>.',h:[]},
+ {t:'Rádia',m:1,d:'Na RAD NAV se po výběru dráhy ILS naladí sám (malé písmo = automaticky). VOR můžeš zadat pro kontrolu.',a:'Zmáčkni <b>RAD NAV</b>, prohlédni si ji a zmáčkni <b>Dál</b>.',h:['k:RAD']},
+ {t:'PERF – vzlet',d:'Stránka TAKE OFF: vzletové rychlosti, klapky, trim a snížený tah (FLEX).',a:'Zmáčkni <b>PERF</b>.',h:['k:PERF'],c:()=>S.page==='PERF'&&S.phase==='TO'},
+ {t:'V1',d:'Rychlost rozhodnutí. Do V1 můžeš vzlet přerušit, po ní už letíš vždy. Ber řádek TAKEOFF DATA pro TVOU dráhu, ne tabulky pod ním!',o:'TAKEOFF DATA → V1',a:`Napiš <code>${F.v1}</code> → <b>1L</b>.`,h:['L1'],c:()=>S.v1===F.v1},
+ {t:'VR',d:'Rotace – při ní zvedáš příď.',o:'TAKEOFF DATA → VR',a:`Napiš <code>${F.vr}</code> → <b>2L</b>.`,h:['L2'],c:()=>S.vr===F.vr},
+ {t:'V2',d:'Bezpečná rychlost stoupání, i kdyby vysadil motor.',o:'TAKEOFF DATA → V2',a:`Napiš <code>${F.v2}</code> → <b>3L</b>.`,h:['L3'],c:()=>S.v2===F.v2},
+ {t:'Klapky a trim',d:`Klapky z OFP (FLP ${F.flaps}). Za lomítkem je trim výškovky (THS) podle těžiště: UP = nos nahoru, DN = dolů. Na cvičení stačí třeba UP0.5.`,o:'TAKEOFF DATA → FLP',a:`Napiš <code>${F.flaps}/UP0.5</code> → <b>3R</b>.`,h:['R3'],c:()=>S.flaps===F.flaps&&S.ths!=null},
+ {t:'FLEX',d:'„Předstíraná“ teplota – motory dají jen tolik tahu, kolik je potřeba. Šetří motory.',o:'TAKEOFF DATA → MT / RMKS FLEX',a:`Napiš <code>${F.flex}</code> → <b>4R</b>.`,h:['R4'],c:()=>S.flex===F.flex},
+ {t:'Nahoď motory',d:'Po spuštění motorů se INIT B změní na FUEL PRED. Ta už bere skutečné palivo z nádrží – tedy to, co jsi naložil v tabletu.',a:'Zmáčkni <b>Nahodit motory</b> pod MCDU.',h:['#bEng'],c:()=>S.eng},
+ {t:'FUEL PRED',d:'Teď zkontroluješ, jestli palivo stačí.',a:'Zmáčkni <b>FUEL PRED</b>.',h:['k:FUEL'],c:()=>S.page==='FUEL'},
+ {t:'Stačí palivo?',m:1,d:'EFOB (palivo v cíli) na 1R musí být zelené, tedy aspoň MIN DEST FOB (6L). Oranžové EFOB nebo záporné EXTRA = nevzlétat!',a:'Zkontroluj EFOB a EXTRA a zmáčkni <b>Dál</b>.',h:[]},
+ {t:'Vzlet',d:'Po vzletu se rezerva RTE RSV přesune do EXTRA – na FUEL PRED to uvidíš.',a:'Zmáčkni <b>Vzlet</b>.',h:['#bTo'],c:()=>S.air},
+ {t:'Příprava přiblížení',d:'Přistání se připravuje v klesání podle aktuálního počasí v cíli (ATIS). My použijeme LANDING DATA z OFP.',a:'Zmáčkni <b>PERF</b> a pak <b>6R NEXT PHASE</b>, dokud neuvidíš APPR.',h:['k:PERF','R6'],c:()=>S.page==='PERF'&&S.phase==='APPR'},
+ {t:'QNH',d:'Tlak vzduchu v cíli – podle něj ukazuje výškoměr správnou výšku nad mořem.',o:'LANDING DATA → PQNH',a:`Napiš <code>${F.wa.qnh}</code> → <b>1L</b>.`,h:['L1'],c:()=>String(S.qnh)===String(F.wa.qnh)},
+ {t:'Teplota',d:'Teplota v cíli (záporná se píše s mínusem, klávesa +/-).',o:'LANDING DATA → POAT',a:`Napiš <code>${F.wa.oat}</code> → <b>2L</b>.`,h:['L2'],c:()=>S.temp===F.wa.oat},
+ {t:'Vítr',d:'Magnetický směr a síla větru. Počítač z něj spočítá přirážku k rychlosti přiblížení.',o:'LANDING DATA → PWIND (M = magneticky)',a:`Napiš <code>${pad3(F.wa.wdir)}/${String(F.wa.wspd).padStart(2,'0')}</code> → <b>3L</b>.`,h:['L3'],c:()=>S.wdir===F.wa.wdir&&S.wspd===F.wa.wspd},
+ {t:'Minima (BARO)',d:'Výška, ve které musíš vidět dráhu – jinak nepřistáváš a jdeš na okruh. Je na mapě přiblížení.',o:'CHART INFO → DA',a:`Napiš <code>${F.apprs[F.rwyArr].da}</code> → <b>2R</b>.`,h:['R2'],c:()=>near(S.baro,F.apprs[F.rwyArr].da,10)},
+ {t:'Konfigurace přistání',d:'FULL = plné klapky. Vybraná volba je bez hvězdičky, ta s hvězdičkou se dá vybrat.',o:'LANDING DATA → FLP FULL',a:'Ujisti se, že FULL je bez hvězdičky (jinak zmáčkni <b>5R</b>).',h:['R5'],c:()=>S.ldg==='FULL'&&S.baro!=null},
+ {t:'Hotovo! 🎉',m:1,end:1,d:'MCDU je kompletně připravené. V záložce Kontrola uvidíš výsledek. Pak zkus stejný postup bez výuky, nebo vyšší úroveň.',a:'Zmáčkni <b>Dokončit</b>.',h:[]}]}
+function lessonTick(){if(!LS.on)return;const st=lessonSteps();let g=0;while(LS.i<st.length&&!st[LS.i].m&&st[LS.i].c&&st[LS.i].c()&&g++<60)LS.i++;if(LS.i>=st.length)LS.i=st.length-1}
+function hlTargets(){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));const bar=$('lessonBar');
+ if(!LS.on){bar.hidden=true;return}const st=lessonSteps(),s=st[LS.i];bar.hidden=false;
+ bar.innerHTML=`<div class="lb-top"><span class="lb-n">Výuka · krok ${LS.i+1}/${st.length}</span><div class="lb-prog"><i style="width:${Math.round(LS.i/(st.length-1)*100)}%"></i></div></div>
+ <b class="lb-t">${s.t}</b><p class="lb-a">${s.a}</p>${s.d?`<p class="lb-d">${s.d}</p>`:''}${s.o?`<p class="lb-o">📄 V OFP: ${s.o}</p>`:''}
+ <div class="lb-btn"><button class="btn" id="lPrev" ${LS.i?'':'disabled'}>◀ Zpět</button><button class="btn ${s.m?'pri':''}" id="lNext">${s.end?'Dokončit':s.m?'Dál ▶':'Přeskočit'}</button><button class="btn" id="lStop">Ukončit výuku</button></div>`;
+ $('lPrev').onclick=()=>{LS.i=Math.max(0,LS.i-1);draw()};
+ $('lNext').onclick=()=>{if(s.end){LS.on=false;tab='chk';selTab()}else LS.i++;draw()};
+ $('lStop').onclick=()=>{LS.on=false;draw()};
+ for(const h of s.h||[]){let el=null;
+  if(/^[LR][1-6]$/.test(h))el=document.querySelector(`#lsk${h[0]} .lsk:nth-child(${h[1]})`);
+  else if(h.startsWith('k:'))el=document.querySelector(`button[data-p="${h.slice(2)}"],button[data-k="${h.slice(2)}"]`);
+  else if(h.startsWith('tab:'))el=$('t-'+h.slice(4));
+  else if(h==='disc'){const a=legs(),di=a.findIndex(x=>x.k==='disc')-S.scroll;if(S.page==='FPLN'&&di>=0&&di<5)el=document.querySelector(`#lskL .lsk:nth-child(${di+1})`)}
+  else el=document.querySelector(h);
+  if(el)el.classList.add('hl')}}
+function selTab(){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.id==='t-'+tab))}
+function elapsed(){const s=Math.floor((Date.now()-S.t0)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function evaluate(){const c=checks(),ok=c.filter(x=>x[3]).length,h=load('mcdu-hist',[]),d=new Date();
+ h.unshift({d:d.getDate()+'. '+(d.getMonth()+1)+'. '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),r:F.from+'→'+F.to+(S.lesson?' 🎓':''),l:lvl,s:ok,n:c.length,t:elapsed()});store('mcdu-hist',h.slice(0,20));S.evald=true;draw()}
+function lvlUI(){document.querySelectorAll('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lvl))}
+document.querySelectorAll('.lvl button').forEach(b=>b.onclick=()=>{if(b.dataset.l===lvl)return;lvl=b.dataset.l;LS.on=false;newFlight()});
+$('bLearn').onclick=()=>{lvl=lvl==='exp'?'beg':lvl;LS={on:true,i:0};newFlight();S.lesson=true;save();window.scrollTo({top:0,behavior:'smooth'})};
+setInterval(()=>{const t=$('timer');if(t)t.textContent=elapsed()},1000);
+for(const [id,t] of [['t-help','help'],['t-ofp','ofp'],['t-tab','tab'],['t-chk','chk']])$(id).onclick=()=>{tab=t;selTab();renderSide();hlTargets()};
 $('mcdu').addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 {let last=0;$('mcdu').addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&e.target.closest('button')){e.preventDefault();e.target.closest('button').click()}last=n},{passive:false})}
 draw();

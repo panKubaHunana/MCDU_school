@@ -51,24 +51,25 @@ function gcNm(a,b){const r=Math.PI/180,d1=(b.la-a.la)*r,d2=(b.lo-a.lo)*r,x=Math.
 const rwHdg=id=>parseInt(id,10)*10;
 const angDiff=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
 
-function generate(seed){
+const LEVELS={beg:{dmin:110,dmax:300,wet:0,wmin:2,wmax:9,extra:0,cargo:0},mid:{dmin:110,dmax:780,wet:0.35,wmin:2,wmax:22,extra:0.3,cargo:15},exp:{dmin:250,dmax:780,wet:0.6,wmin:8,wmax:28,extra:1,cargo:20}};
+function generate(seed,lvl){const LV=LEVELS[lvl]||LEVELS.mid;
  const R=rngOf(seed),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=arr=>arr[Math.floor(R()*arr.length)];
  const ids=Object.keys(APTS);
  let from,to,gc;
- for(let k=0;k<500;k++){from=pick(ids);to=pick(ids);if(from===to)continue;gc=gcNm(APTS[from],APTS[to]);if(gc>=110&&gc<=780)break}
+ for(let k=0;k<500;k++){from=pick(ids);to=pick(ids);if(from===to)continue;gc=gcNm(APTS[from],APTS[to]);if(gc>=LV.dmin&&gc<=LV.dmax)break}
  const A=APTS[from],B=APTS[to];
  const alts=ids.filter(x=>x!==from&&x!==to).map(x=>[x,gcNm(B,APTS[x])]).filter(x=>x[1]>=60&&x[1]<=330).sort((p,q)=>p[1]-q[1]);
  const [altn,altGc]=alts.length?alts[Math.min(alts.length-1,ri(0,2))]:[from,gc];
  const dist=Math.round(gc*1.09);
  // --- počasí ---
- const wx=ap=>{const base=Math.round(19-(ap.la-36)*0.85),oat=base+ri(-5,5),wet=R()<0.35,dir=ri(1,36)*10,spd=ri(2,22);
+ const wx=ap=>{const base=Math.round(19-(ap.la-36)*0.85),oat=base+ri(-5,5),wet=R()<LV.wet,dir=ri(1,36)*10,spd=ri(LV.wmin,LV.wmax);
   const dew=oat-ri(1,6),qnh=ri(996,1034);return{oat,dew,qnh,wdir:dir,wspd:spd,wet,precip:wet?(oat<=1?'-SN':'-RA'):'',cld:wet?['BKN008','OVC012','BKN015'][ri(0,2)]:['FEW030','SCT040','NSC','FEW025'][ri(0,3)],vis:wet?ri(30,80)*100:9999}};
  const wd=wx(A),wa=wx(B),wl=wx(APTS[altn]);
  const bestEnd=(ap,w)=>{let best=null,bd=999;for(const pr of ap.rw)for(const e of pr){const d=angDiff(rwHdg(e),w.wdir);if(d<bd){bd=d;best=e}}return best};
  const rwyDep=bestEnd(A,wd),rwyArr=bestEnd(B,wa);
  const pairOf=(ap,e)=>ap.rw.find(p=>p.includes(e));
  // --- hmotnosti ---
- const pax=ri(110,180),bag=pax*BAGKG;let cargo=ri(0,15)*100;
+ const pax=ri(110,180),bag=pax*BAGKG;let cargo=ri(0,LV.cargo)*100;
  let payload=pax*PAXKG+bag+cargo;if(BEW+payload>MZFW){cargo-=BEW+payload-MZFW;payload=pax*PAXKG+bag+cargo}
  const zfw=BEW+payload;
  const fl=dist<140?ri(8,12)*10:dist<260?ri(11,14)*20:ri(32,37)*10;
@@ -78,7 +79,7 @@ function generate(seed){
  const trip=Math.round((330+5.97*dist)*wf+(zfw-60140)*0.012*dist/150);
  const tripT=Math.round((10+0.157*dist)*wf);
  const altDist=Math.round(altGc*1.1),altF=Math.round(560+4.6*altDist),altT=Math.round(14+0.135*altDist);
- const extra=R()<0.7?0:ri(1,5)*100,taxi=ri(20,25)*10;
+ const extra=R()<LV.extra?ri(1,6)*100:0,taxi=ri(20,25)*10;
  let lw=zfw+3000,cont=0,fin=0;
  for(let k=0;k<5;k++){fin=Math.round(0.01408*lw);cont=Math.round(Math.max(trip*0.05,0.0086*lw));lw=zfw+cont+altF+fin+extra}
  const block=trip+cont+altF+fin+taxi+extra,tow=zfw+block-taxi;
@@ -106,7 +107,7 @@ function generate(seed){
  const d=new Date(),day=d.getUTCDate(),mon=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getUTCMonth()],yr=String(d.getUTCFullYear()).slice(2);
  const offMin=ri(6*12,21*12)*5,outT=offMin-15;
  const hm=m=>String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,'0')+String(((m%60)+60)%60).padStart(2,'0');
- return{seed,fltNo,from,to,altn,A,B,AL:APTS[altn],dist,altDist,gc:Math.round(gc),fl,ci,wc,pax,bag,cargo,payload,zfw,tow,lw:tow-trip,trip,tripT,cont,altF,altT,fin,taxi,extra,block,
+ return{seed,lvl:lvl||'mid',fltNo,from,to,altn,A,B,AL:APTS[altn],dist,altDist,gc:Math.round(gc),fl,ci,wc,pax,bag,cargo,payload,zfw,tow,lw:tow-trip,trip,tripT,cont,altF,altT,fin,taxi,extra,block,
   rwyDep,rwyArr,pairDep:pairOf(A,rwyDep),pairArr:pairOf(B,rwyArr),wd,wa,wl,flaps,v1,vr,v2,flex,icing,sids,stars,apprs,depIls,vorDep,vorArr,taDep:ta(A),taArr:ta(B),crzTemp,
   date:String(day).padStart(2,'0')+mon+yr,outT:hm(outT),offT:hm(offMin),onT:hm(offMin+tripT),inT:hm(offMin+tripT+8),offMin,
   sid:sids[rwyDep].name,star:stars[rwyArr].name,appr:'ILS'+rwyArr,exitFix,entryFix,

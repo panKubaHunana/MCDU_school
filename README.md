@@ -3,6 +3,9 @@
 Cvičné MCDU Airbusu A320 v prohlížeči – pro trénink přípravy letu v MSFS 2024 (A320neo).
 
 **Co umí**
+- **3 úrovně obtížnosti:** Začátečník (krátké lety, suchá dráha, slabý vítr, nápověda s hodnotami), Pokročilý (běžné lety, mokré dráhy), Expert (dlouhé lety, mokro a námraza, extra palivo, bez nápovědy, bez INIT REQUEST, kontrola až po vyhodnocení).
+- **🎓 Výuka krok za krokem** – 46 kroků od zapnutí FMGC po přiblížení; zvýrazní tlačítko, vysvětlí proč a kde je hodnota v OFP, sama pozná splnění kroku.
+- **Vyhodnocení a historie** – body, čas přípravy, posledních 20 pokusů.
 - Při každém spuštění (tlačítko **Nový náhodný let**) vygeneruje jiný let mezi ~40 evropskými letišti.
 - K letu vytvoří **OFP ve stylu SimBrief / LIDO** (hmotnosti, palivo, TAKEOFF DATA, tabulky DRY/WET, LANDING DATA, METAR).
 - **Tablet (Payload & Fuel)** v librách – jako výchozí A320neo v MSFS 2024 (150 lbs / cestující).

@@ -89,15 +89,35 @@ code{font-family:"B612 Mono",monospace;background:light-dark(#eef2f6,#0b1015);pa
 .tab-form input{font:16px "B612 Mono",monospace;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:light-dark(#fff,#0b1015);color:var(--ink)}
 .chk{display:flex;gap:8px;align-items:center;margin:14px 0 4px;font-size:15px;min-height:44px}
 .chk input{width:20px;height:20px}
+
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.lvl{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.lvl span{padding:0 10px;font-size:13px;color:var(--muted)}
+.lvl button{font:700 14px "B612",sans-serif;min-height:44px;padding:6px 12px;border:0;border-left:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.lvl button[aria-pressed=true]{background:var(--accent);color:#fff}
+.lesson{max-width:520px;margin:0 auto 12px;background:var(--panel);border:2px solid var(--am);border-radius:12px;padding:12px 14px}
+.lb-top{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.lb-prog{flex:1;height:6px;background:var(--line);border-radius:4px;overflow:hidden}.lb-prog i{display:block;height:100%;background:var(--am)}
+.lb-t{display:block;font-size:19px;margin:6px 0 2px}
+.lb-a{margin:4px 0;font-size:16px}.lb-d{margin:4px 0;font-size:14px;color:var(--muted)}.lb-o{margin:4px 0;font-size:13.5px}
+.lb-btn{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.hl{outline:3px solid var(--am)!important;outline-offset:2px;animation:pulse 1.1s ease-in-out infinite;position:relative;z-index:2}
+@keyframes pulse{50%{outline-color:transparent;box-shadow:0 0 0 6px rgba(255,162,28,.35)}}
+@media(prefers-reduced-motion:reduce){.hl{animation:none}}
 </style>
 </head>
 <body>
 <header>
 <h1>MCDU škola – cvičné MCDU A320</h1>
-<div class="flt"><b id="fltTitle">…</b><button class="btn pri" id="bNew">Nový náhodný let</button><span class="note" id="fltSub"></span></div>
+<div class="ctl">
+ <div class="lvl" role="group" aria-label="Obtížnost"><span>Obtížnost</span><button data-l="beg" aria-pressed="false">Začátečník</button><button data-l="mid" aria-pressed="false">Pokročilý</button><button data-l="exp" aria-pressed="false">Expert</button></div>
+ <button class="btn pri" id="bNew">Nový náhodný let</button><button class="btn" id="bLearn">🎓 Výuka krok za krokem</button>
+</div>
+<div class="flt"><b id="fltTitle">…</b><span class="note" id="fltSub"></span></div>
 </header>
 <main>
 <section aria-label="MCDU">
+<div class="lesson" id="lessonBar" hidden></div>
 <div class="mcdu" id="mcdu">
  <div class="top"><div class="lsks" id="lskL"></div><div class="screen" id="screen" aria-live="polite"></div><div class="lsks" id="lskR"></div></div>
  <div class="keys" id="keys"></div>
