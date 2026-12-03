@@ -1,6 +1,6 @@
 /* MCDU škola – service worker: offline cache */
-const CACHE='mcdu-skola-v5';
-const CORE=['./','index.html','app.js','flightgen.js','sound.js','cockpit.js','shell.js','icons/logo.svg','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+const CACHE='mcdu-skola-v6';
+const CORE=['./','index.html','app.js','flightgen.js','sound.js','cockpit.js','shell.js','ped.js','exam.js','icons/logo.svg','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

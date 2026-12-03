@@ -18,7 +18,8 @@ let L=Object.assign({on:false,i:0},ld('ovh-lesson',{}));
 const save=()=>{st('ovh-state',O);st('ovh-lesson',L)};
 /* ---------- odvozené stavy ---------- */
 const dc=()=>O.bat1||O.bat2||ac();
-const ac=()=>(O.ext&&O.gpu)||(O.apuAvail&&O.apuGen);
+const engRun=i=>typeof PED!=='undefined'&&PED.run(i);
+const ac=()=>(O.ext&&O.gpu)||(O.apuAvail&&O.apuGen)||(engRun(0)&&O.gen1)||(engRun(1)&&O.gen2);
 const batV=n=>{const b=n===1?O.bat1:O.bat2;return ac()&&b?28.0:(b?25.6:25.8)};
 const aligned=i=>O.ir[i]>0&&O.irT[i]<=0;
 const ALIGN_S=()=>O.fast?45:420, APU_S=()=>O.fast?14:60;
@@ -35,7 +36,7 @@ function tick(){const now=performance.now(),dt=Math.min(0.5,(now-lastT)/1000);la
  SND.apu(O.apuN/100);
  // ADIRS
  for(let i=0;i<3;i++){if(O.ir[i]>0&&O.irT[i]>0&&dc()){O.irT[i]=Math.max(0,O.irT[i]-dt);ch=true}if(O.onBat[i]>0){O.onBat[i]=Math.max(0,O.onBat[i]-dt);ch=true}}
- if(ch){render();save()}}
+ if(ch){render();save();if(typeof PED!=='undefined')PED.render()}}
 setInterval(tick,250);
 /* ---------- ovládací prvky ---------- */
 const PB={ // id: [label, getOn, toggle, lampTop(state)->[text,cls]|null, lampBot->[text,cls]|null]
@@ -43,8 +44,8 @@ const PB={ // id: [label, getOn, toggle, lampTop(state)->[text,cls]|null, lampBo
  bat2:['BAT 2',()=>O.bat2,()=>O.bat2=!O.bat2,()=>null,()=>O.bat2?null:['OFF','w']],
  ext:['EXT PWR',()=>O.ext,()=>{if(O.gpu)O.ext=!O.ext},()=>O.gpu&&!O.ext&&dc()?['AVAIL','g']:null,()=>O.ext?['ON','b']:null],
  apuGen:['APU GEN',()=>O.apuGen,()=>O.apuGen=!O.apuGen,()=>null,()=>O.apuGen?null:['OFF','w']],
- gen1:['GEN 1',()=>O.gen1,()=>O.gen1=!O.gen1,()=>dc()&&O.gen1?['FAULT','a']:null,()=>O.gen1?null:['OFF','w']],
- gen2:['GEN 2',()=>O.gen2,()=>O.gen2=!O.gen2,()=>dc()&&O.gen2?['FAULT','a']:null,()=>O.gen2?null:['OFF','w']],
+ gen1:['GEN 1',()=>O.gen1,()=>O.gen1=!O.gen1,()=>dc()&&O.gen1&&!engRun(0)?['FAULT','a']:null,()=>O.gen1?null:['OFF','w']],
+ gen2:['GEN 2',()=>O.gen2,()=>O.gen2=!O.gen2,()=>dc()&&O.gen2&&!engRun(1)?['FAULT','a']:null,()=>O.gen2?null:['OFF','w']],
  apuMaster:['APU MASTER SW',()=>O.apuMaster,()=>{O.apuMaster=!O.apuMaster;if(!O.apuMaster){O.apuStart=false;O.apuBleed=false}},()=>null,()=>O.apuMaster&&dc()?['ON','b']:null],
  apuStart:['APU START',()=>O.apuStart,()=>{if(O.apuMaster&&O.apuFlap>=1&&!O.apuAvail&&dc())O.apuStart=true;else if(!O.apuMaster)hint('Nejdřív APU MASTER SW')},()=>O.apuAvail?['AVAIL','g']:null,()=>O.apuStart?['ON','b']:null],
  apuBleed:['APU BLEED',()=>O.apuBleed,()=>{O.apuBleed=!O.apuBleed;if(O.apuBleed&&!O.apuAvail)hint('APU ještě není AVAIL – BLEED se otevře až potom')},()=>null,()=>O.apuBleed&&dc()?['ON','b']:null],
@@ -96,12 +97,12 @@ function ecam(){
  if(O.emer!=='ARM'&&O.emer!=='ON')memo.push(['EMER EXIT LT OFF','a']);
  if(O.apuBleed&&(O.bleed1||O.bleed2)&&O.xbleed==='SHUT')memo.push(['BLEED X-BLEED SHUT','a']);
  if(O.fireTest)memo.unshift([O.fireTest==='apuFire'?'APU FIRE':'ENG '+O.fireTest[3]+' FIRE','r']);
- const up=`<div class="dsp ewd"><div class="eng">${[1,2].map(n=>`<div><small>N1 ENG ${n}</small><b>--.-</b></div>`).join('')}</div>
+ const up=`<div class="dsp ewd"><div class="eng">${[1,2].map(n=>{const e=typeof PED!=='undefined'?PED.eng(n-1):null;return `<div><small>N1 ENG ${n}</small><b class="${e&&e.n1>1?'g':''}">${e&&e.n1>1?e.n1.toFixed(1):'--.-'}</b></div>`}).join('')}</div>
   <div class="fob">FOB : <b class="${fob==null?'a':'g'}">${fob==null?'XX':fob}</b> KG</div><div class="memo">${memo.map(m=>`<div class="${m[1]}">${m[0]}</div>`).join('')||'<div class="w">–</div>'}</div></div>`;
  const p=O.sd;let sd='';
  if(p==='ELEC')sd=`<h4>ELEC</h4><div class="g2"><div>BAT 1 <b class="${O.bat1?'g':'w'}">${batV(1).toFixed(1)} V</b></div><div>BAT 2 <b class="${O.bat2?'g':'w'}">${batV(2).toFixed(1)} V</b></div>
   <div>EXT PWR <b class="${O.ext?'g':'w'}">${O.ext?'115 V 400 HZ':'—'}</b></div><div>APU GEN <b class="${O.apuAvail&&O.apuGen?'g':'w'}">${O.apuAvail&&O.apuGen?(O.ext?'STBY':'115 V 400 HZ'):'—'}</b></div>
-  <div>GEN 1 <b class="a">${O.gen1?'OFF (ENG)':'OFF'}</b></div><div>GEN 2 <b class="a">${O.gen2?'OFF (ENG)':'OFF'}</b></div></div>`;
+  ${[1,2].map(n=>`<div>GEN ${n} <b class="${engRun(n-1)&&O['gen'+n]?'g':'a'}">${engRun(n-1)&&O['gen'+n]?'115 V 400 HZ':O['gen'+n]?'OFF (ENG)':'OFF'}</b></div>`).join('')}</div>`;
  else if(p==='APU')sd=`<h4>APU</h4><div class="g2"><div>N <b class="g">${Math.round(O.apuN)} %</b></div><div>EGT <b class="g">${Math.round(O.apuEgt)} °C</b></div>
   <div>FLAP <b class="${O.apuFlap>=1?'g':'w'}">${O.apuFlap>=1?'OPEN':O.apuFlap>0?'MOVING':'CLOSED'}</b></div><div>BLEED <b class="${O.apuBleed&&O.apuAvail?'g':'w'}">${O.apuBleed&&O.apuAvail?'OPEN':'CLOSED'}</b></div>
   <div>STATUS <b class="${O.apuAvail?'g':'w'}">${O.apuAvail?'AVAIL':O.apuStart?'STARTING':'—'}</b></div></div>`;
@@ -148,19 +149,22 @@ function checks(){return[['BAT 1 + BAT 2 AUTO',O.bat1&&O.bat2],['EXT PWR ON nebo
  ['Palivová čerpadla ON (6×)',Object.values(O.pumps).every(Boolean)],['Palivo naloženo (tablet)',fuelKg()!=null],['BEACON ON (před pushbackem)',O.beacon==='ON'],['STROBE AUTO/OFF na zemi',O.strobe!=='ON'],['LAND lights RETRACT na stojánce',O.landL==='RETRACT'&&O.landR==='RETRACT']]}
 function chk(){const c=checks(),ok=c.filter(x=>x[1]).length;$('ovhChk').innerHTML=`<h3>Kontrola overheadu <span class="${ok===c.length?'ok':'mid'}">${ok}/${c.length}</span></h3><ul class="cl">${c.map(x=>`<li class="${x[1]?'ok':'bad'}">${x[1]?'✓':'✗'} ${x[0]}</li>`).join('')}</ul>`}
 /* ---------- hlavní render ---------- */
+const setH=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}};
 function render(){lessonTick();const root=$('ovhPanels');if(!root)return;
- root.innerHTML=panels().map(([t,h])=>`<section class="opn"><h3>${t}</h3>${h}</section>`).join('');
- $('ecam').innerHTML=ecam();
+ setH(root,panels().map(([t,h])=>`<section class="opn"><h3>${t}</h3>${h}</section>`).join(''));
+ setH($('ecam'),ecam());
  const hb=$('ovhHint');hb.textContent=Date.now()-hintT<4000?hintMsg:'';hb.hidden=!hb.textContent;
  document.querySelectorAll('#v-ovh .hl').forEach(e=>e.classList.remove('hl'));lessonBar();
  if(L.on)for(const h of LESSON[L.i].h||[])document.querySelectorAll('#v-ovh '+h).forEach(e=>e.classList.add('hl'));
  $('fastChk').checked=O.fast;chk()}
+function after(){render();save();if(typeof PED!=='undefined')PED.render()}
+function handle(b){
+  if(b.dataset.pb&&PB[b.dataset.pb]){SND.click();PB[b.dataset.pb][2]();after();return true}
+  const s=b.closest('[data-sel]');if(s&&SEL[s.dataset.sel]&&b.dataset.v){SND.click();O[s.dataset.sel]=b.dataset.v;after();return true}
+  const r=b.closest('[data-ir]');if(r&&b.dataset.v!=null){SND.click();const i=+r.dataset.ir,k=+b.dataset.v;if(O.ir[i]===0&&k>0){O.irT[i]=ALIGN_S();if(!ac())O.onBat[i]=5}if(k===0)O.irT[i]=0;O.ir[i]=k;after();return true}
+  if(b.dataset.sd&&b.closest('#ecam')){SND.key();O.sd=b.dataset.sd;after();return true}return false}
 function bind(){const v=$('v-ovh');
- v.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.pb){SND.click();PB[b.dataset.pb][2]();render();save();return}
-  const s=b.closest('[data-sel]');if(s&&b.dataset.v){SND.click();O[s.dataset.sel]=b.dataset.v;render();save();return}
-  const r=b.closest('[data-ir]');if(r&&b.dataset.v!=null){SND.click();const i=+r.dataset.ir,k=+b.dataset.v;if(O.ir[i]===0&&k>0){O.irT[i]=ALIGN_S();if(!ac())O.onBat[i]=5}if(k===0)O.irT[i]=0;O.ir[i]=k;render();save();return}
-  if(b.dataset.sd){SND.key();O.sd=b.dataset.sd;render();save();return}});
+ v.addEventListener('click',e=>{const b=e.target.closest('button');if(b)handle(b)});
  let tt=null;const startT=e=>{const b=e.target.closest('[data-test]');if(!b)return;e.preventDefault();if(!dc()){hint('Test nejde – letadlo nemá proud (zapni baterie)');return}
   O.fireTest=b.dataset.test;SND.bellStart();render();tt=setTimeout(()=>{if(O.fireTest==='apuFire')O.apuFireTested=true;else if(O.fireTest==='eng1Fire')O.eng1FireTested=true;else O.eng2FireTested=true;save()},1500)};
  const endT=()=>{if(!O.fireTest)return;clearTimeout(tt);SND.bellStop();O.fireTest=null;render()};
@@ -168,5 +172,9 @@ function bind(){const v=$('v-ovh');
  v.addEventListener('change',e=>{if(e.target.id==='gpuChk'){O.gpu=e.target.checked;if(!O.gpu)O.ext=false;render();save()}if(e.target.id==='fastChk'){O.fast=e.target.checked;save()}});
  $('ovhLearn').onclick=()=>{O=blank();L={on:true,i:0};save();render();window.scrollTo({top:0,behavior:'smooth'})};
  $('ovhReset').onclick=()=>{O=blank();L.on=false;save();render()}}
-return{init(){bind();render()},render,checks};
+const READY=()=>Object.assign(blank(),{bat1:true,bat2:true,ext:true,crewOxy:true,ir:[1,1,1],irT:[0,0,0],navlogo:'1',belts:'ON',smoke:'AUTO',emer:'ARM',
+ apuFireTested:true,eng1FireTested:true,eng2FireTested:true,apuMaster:true,apuFlap:1,apuN:100,apuEgt:420,apuAvail:true,apuBleed:true,
+ pumps:{L1:true,L2:true,C1:true,C2:true,R1:true,R2:true},sd:'FUEL'});
+return{init(){bind();render()},render,checks,get O(){return O},save,ac,dc,aligned,pb,sel,handle,fuelKg,
+ reset(fn,ready){O=ready?READY():blank();L.on=false;if(fn)fn(O);save();render()}};
 })();

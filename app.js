@@ -24,7 +24,8 @@ if(load('mcdu-state-seed',null)!==seed){S=blank();T=blankT()}
 const R0=rngOf(seed^0x5bd1e995),initFuel=Math.round((2500+R0()*6000)/10)*10;
 let hints=load('mcdu-hints',true),tab='help';
 let LS=Object.assign({on:false,i:0},load('mcdu-lesson',{}));
-const H_ON=()=>lvl!=='exp'&&hints;
+let EXAM=false;
+const H_ON=()=>lvl!=='exp'&&hints&&!EXAM;
 const save=()=>{store('mcdu-state',S);store('mcdu-tablet',T);store('mcdu-seed',seed);store('mcdu-state-seed',seed);store('mcdu-hints',hints);store('mcdu-lvl',lvl);store('mcdu-lesson',LS)};
 function newFlight(s){seed=s!=null?s:Math.floor(Math.random()*1e9);F=generate(seed,lvl);S=blank();T=blankT();draw()}
 
@@ -101,7 +102,7 @@ PAGES.INITA={r(){C(0,'INIT');put(0,'←→',{x:21});
    if(m[1]){const f=+m[1];if(f<10||f>398)return say('ENTRY OUT OF RANGE');S.fl=f}
    if(m[2]!=null){if(S.fl==null)return say('NOT ALLOWED');S.flTemp=+m[2]}take();return}
   if(k==='R6'){if(!/^\d{4,5}$/.test(v))return say('FORMAT ERROR');const t=+v;if(t<1000||t>60000)return say('ENTRY OUT OF RANGE');take();S.tropo=t;return}
-  if(k==='R2'){if(lvl==='exp'||LS.on)return say('NOT ALLOWED');return initRequest()}
+  if(k==='R2'){if(lvl==='exp'||LS.on||EXAM)return say('NOT ALLOWED');return initRequest()}
   if(k==='R3'||k==='R5')return say('NOT AVAILABLE');
   say('NOT ALLOWED')},
  slew(){S.page=S.eng?'FUEL':'INITB'}};
@@ -389,6 +390,7 @@ function checks(){const t=tlbsKg(),cg=tabCG(),efob=(()=>{const tr=trip(),fo=S.en
  ['Bezpečnost','EFOB ≥ MIN DEST FOB','po nahození motorů',S.eng&&efob!=null&&minDest()!=null&&efob>=minDest()-50,S.eng&&efob!=null&&minDest()!=null&&efob<minDest()-50?'EFOB je oranžové – s tímhle palivem nevzlétej!':'']]}
 function chkPane(){const c=checks(),ok=c.filter(x=>x[3]).length,hist=load('mcdu-hist',[]);
  const histT=hist.length?`<h3>Historie</h3><table class="stack"><thead><tr><th>Datum</th><th>Let</th><th>Úroveň</th><th>Body</th><th>Čas</th></tr></thead><tbody>${hist.map(h=>`<tr><td>${h.d}</td><td>${h.r}</td><td>${LVN[h.l]}</td><td class="n">${h.s}/${h.n}</td><td class="n">${h.t}</td></tr>`).join('')}</tbody></table>`:'';
+ if(EXAM)return `<h2>Kontrola</h2><p>Probíhá <b>přezkoušení</b> – výsledek uvidíš až po vyhodnocení v liště přezkoušení nahoře.</p>`;
  const evb=`<button class="btn pri" id="bEval">${S.evald?'Vyhodnoceno ✓ (uložit znovu)':'Vyhodnotit let'}</button>`;
  if(lvl==='exp'&&!S.evald)return `<h2>Kontrola</h2><p>Na úrovni <b>Expert</b> uvidíš výsledek až po dokončení přípravy. Až budeš mít hotovo (ideálně i po nahození motorů), zmáčkni:</p>${evb}${histT}`;
  return `<h2>Kontrola podle OFP</h2>${evb}<div class="score ${ok===c.length?'ok':ok>c.length*0.6?'mid':'bad'}">${ok} / ${c.length}</div><p class="note">Obnovuje se průběžně.</p>
@@ -490,5 +492,17 @@ for(const [id,t] of [['t-help','help'],['t-ofp','ofp'],['t-tab','tab'],['t-chk',
 $('mcdu').addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 {let last=0;$('mcdu').addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&e.target.closest('button')){e.preventDefault();e.target.closest('button').click()}last=n},{passive:false})}
 draw();
+/* ===== most pro kokpit a přezkoušení ===== */
+function autofill(){const cg=26.6-F.pax*0.013,need=Math.max(0,lbs(F.payload)-F.pax*TAB_PAX_LBS);
+ T={pax:F.pax,cargo:need,fuel:lbs(F.block),loaded:{pax:F.pax,cargo:need,fuel:lbs(F.block)}};
+ Object.assign(S,{from:F.from,to:F.to,altn:F.altn,flt:F.fltNo,ci:F.ci,fl:F.fl,rwy:F.rwyDep,sid:F.sid,appr:F.appr,star:F.star,ins:true,disc:false,tmp:null,
+  zfw:F.zfw,zfwcg:tabCG(),block:F.block,taxi:F.taxi,taxiE:true,rsvF:F.cont,altnF:F.altF,finF:F.fin,tw:F.wc,twE:true,
+  v1:F.v1,vr:F.vr,v2:F.v2,flaps:F.flaps,ths:'UP0.5',flex:F.flex,qnh:F.wa.qnh,temp:F.wa.oat,wdir:F.wa.wdir,wspd:F.wa.wspd,baro:F.apprs[F.rwyArr].da,ldg:'FULL',page:'INITA'});draw()}
+window.MCDU={get F(){return F},get S(){return S},get T(){return T},checks,lvl:()=>lvl,elapsed,autofill,
+ exam(on){EXAM=!!on;LS.on=false;draw()},newExam(l){lvl=l;LS.on=false;newFlight();S.lesson=false;save()},
+ setTablet(t){T=Object.assign(blankT(),t);draw()},tankKg:()=>{const t=tlbsKg();return t?Math.round(t.fuel):null},
+ setEng(on){if(S.eng===!!on)return;S.eng=!!on;if(!S.eng)S.air=false;if(S.page==='INITB'&&S.eng)S.page='FUEL';if(S.page==='FUEL'&&!S.eng)S.page='INITB';draw()},
+ perfReady:()=>S.v1!=null&&S.vr!=null&&S.v2!=null&&S.flaps!=null&&S.ths!=null&&S.from===F.from,
+ thsNum:()=>S.ths?(S.ths.startsWith('UP')?1:-1)*parseFloat(S.ths.slice(2)):null};
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }

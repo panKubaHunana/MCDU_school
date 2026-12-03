@@ -15,12 +15,16 @@ const SND=(()=>{
   o.type='square';o.frequency.value=950;m.type='square';m.frequency.value=9;mg.gain.value=0.5;g.gain.value=0.0;
   m.connect(mg).connect(g.gain);const base=c.createGain();base.gain.value=0.06;o.connect(g).connect(base).connect(c.destination);o.start();m.start();bell={o,m}}
  function bellStop(){if(bell){try{bell.o.stop();bell.m.stop()}catch(e){}bell=null}}
- function apu(level){/* level 0..1 = otáčky APU */const c=ctx;if(!on||!c){if(apuNode&&!on)apuStop();return}
-  if(!apuNode){const o=c.createOscillator(),n=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';n.type='triangle';f.type='lowpass';f.frequency.value=900;g.gain.value=0;
-   o.connect(f);n.connect(f);f.connect(g).connect(c.destination);o.start();n.start();apuNode={o,n,g,f}}
-  const t=c.currentTime;apuNode.o.frequency.setTargetAtTime(60+level*240,t,0.3);apuNode.n.frequency.setTargetAtTime(400+level*2600,t,0.3);
-  apuNode.f.frequency.setTargetAtTime(500+level*2500,t,0.3);apuNode.g.gain.setTargetAtTime(level>0.01?0.012+level*0.02:0,t,0.4)}
- function apuStop(){if(apuNode){try{apuNode.o.stop();apuNode.n.stop()}catch(e){}apuNode=null}}
- function set(v){on=v;try{localStorage.setItem('mcdu-sound',v?'1':'0')}catch(e){}if(!v){bellStop();apuStop()}}
- return{click,key,chime,caution,bellStart,bellStop,apu,set,get on(){return on},unlock:ac};
+ const hums={};
+ function hum(id,level,cfg){const c=ctx;if(!on||!c){if(hums[id]&&!on)humStop(id);return}
+  let h=hums[id];if(!h){const o=c.createOscillator(),n=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';n.type='triangle';f.type='lowpass';g.gain.value=0;
+   o.connect(f);n.connect(f);f.connect(g).connect(c.destination);o.start();n.start();h=hums[id]={o,n,g,f}}
+  const t=c.currentTime;h.o.frequency.setTargetAtTime(cfg[0]+level*cfg[1],t,0.3);h.n.frequency.setTargetAtTime(cfg[2]+level*cfg[3],t,0.3);
+  h.f.frequency.setTargetAtTime(cfg[4]+level*cfg[5],t,0.3);h.g.gain.setTargetAtTime(level>0.01?cfg[6]+level*cfg[7]:0,t,0.4)}
+ function humStop(id){const h=hums[id];if(h){try{h.o.stop();h.n.stop()}catch(e){}delete hums[id]}}
+ /* level 0..1 = otáčky */
+ const apu=l=>hum('apu',l,[60,240,400,2600,500,2500,0.012,0.02]);
+ const eng=(i,l)=>hum('eng'+i,l,[35,110,700,3300,300,1900,0.01,0.028]);
+ function set(v){on=v;try{localStorage.setItem('mcdu-sound',v?'1':'0')}catch(e){}if(!v){bellStop();Object.keys(hums).forEach(humStop)}}
+ return{click,key,chime,caution,bellStart,bellStop,apu,eng,set,get on(){return on},unlock:ac};
 })();

@@ -161,6 +161,56 @@ code{font-family:"B612 Mono",monospace;background:light-dark(#eef2f6,#0b1015);pa
 .ovh-chk{padding:14px 16px}.cl{list-style:none;padding:0;margin:0;font-size:14px;display:grid;gap:4px}
 #v-ovh,#v-ovh *{touch-action:manipulation}
 .view[hidden]{display:none!important}
+/* ---- pedestal ---- */
+.clr-card{margin:10px max(4vw,14px);padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);max-width:900px}
+.clr-card .atc{font:15px/1.45 "B612 Mono",monospace;margin:6px 0}
+.glare{background:linear-gradient(180deg,#3a4350,#2b323c)}
+.pedp{background:linear-gradient(180deg,#4b5562,#363e49)}
+.baro,.fw{display:grid;gap:4px;justify-items:center;min-width:90px}
+.win{display:inline-block;min-width:74px;min-height:28px;padding:3px 8px;background:#050608;color:#ffa21c;font:700 17px/1.3 "B612 Mono",monospace;border-radius:4px;text-align:center;border:1px solid #11151a}
+.win.sm{font-size:13px;color:#9fb0c2}
+.knob{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.kb{font:700 12px "B612",sans-serif;min-height:40px;min-width:40px;padding:4px 8px;border-radius:6px;border:1px solid #11151a;background:#262d36;color:#e3e9ef;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.kb.wide{min-width:84px}.kb:active{background:#3b4653}.kb[aria-pressed=true]{outline:2px solid var(--cy)}
+.sw.h{grid-auto-flow:column}
+.kp{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.kp .kb{min-width:36px;min-height:36px}
+.mwb{font:700 10px/1.2 "B612",sans-serif;width:64px;height:52px;border-radius:6px;border:2px solid #11151a;background:#1a1f26;color:#566;cursor:pointer}
+.mwb.r{background:#d01818;color:#fff;animation:blink .6s steps(2) infinite}.mwb.a{background:#ffa21c;color:#111}
+@keyframes blink{50%{filter:brightness(.6)}}@media(prefers-reduced-motion:reduce){.mwb.r{animation:none}}
+.lp.on{background:#45e24c;height:4px;align-self:end;border-radius:2px}
+.tst.toc{border-color:#3fa0d0;background:#16303f;color:#d6f0ff}
+.note.small{font-size:11px;color:#b9c4cf}
+.eng2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ec{display:grid;gap:1px}.ec small{color:#9fb0c2}
+.dsp .d{color:#55606c}.dsp .c{color:#35d5ef}.dsp .u{text-decoration:underline}.est{font-weight:700}
+.warn{margin:6px 0;padding:4px 0;border-top:1px solid #333;border-bottom:1px solid #333}
+.ovhmini{grid-column:1/-1}.ovhmini .orow+.orow{margin-top:12px}
+#v-ped,#v-ped *{touch-action:manipulation}
+#v-ped .glare{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+#v-ped .pedp{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+/* ---- přezkoušení ---- */
+.exam-card{border:2px solid var(--am)}
+.exam-wrap{max-width:900px;padding:16px max(4vw,14px) 90px;margin:0 auto}
+.exambar[hidden]{display:none!important}
+.exambar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px max(3vw,10px) calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:2px solid var(--am)}
+.exambar b{font:700 16px "B612 Mono",monospace;margin-right:6px}
+body.exam{padding-bottom:70px}body.exam .noexam{display:none!important}
+.exres{padding:16px;border-radius:14px;border:2px solid;margin-bottom:14px}.exres.ok{border-color:var(--gr)}.exres.bad{border-color:#d33}
+.exres .big{font-size:28px;font-weight:800;margin-bottom:6px}
+.cl small{color:var(--muted);font-weight:400}
+#cert{position:fixed;inset:0;z-index:60;overflow:auto;background:rgba(10,14,20,.86);padding:20px 10px}
+.cert-page{width:min(100%,760px);margin:0 auto;background:#fff;color:#111;padding:16px;border-radius:6px}
+.cert-in{border:6px double #1d4f73;padding:28px 24px;text-align:center;position:relative}
+.cert-logo{width:84px}.cert-h{font:800 38px/1 "B612",serif;letter-spacing:.12em;color:#1d4f73;margin-top:8px}.cert-s{font-size:15px;color:#555}
+.cert-t{font-size:20px;font-weight:700;margin:16px 0 10px}.cert-l{font-size:12px;color:#777;margin-top:6px}
+.cert-in .cert-name{border-radius:0!important;box-shadow:none!important;outline:none;border-top:0!important;border-left:0!important;border-right:0!important;font:700 26px "B612",sans-serif;text-align:center;border:0;border-bottom:2px solid #1d4f73;width:min(100%,420px);background:transparent;color:#111;padding:4px}
+.cert-tab{margin:18px auto;border-collapse:collapse;font-size:15px;text-align:left}.cert-tab td{padding:4px 12px;border-bottom:1px solid #ddd}.cert-tab td:first-child{color:#666}
+.cert-stamp{display:inline-block;transform:rotate(-8deg);border:4px solid;padding:6px 18px;font:800 26px "B612",sans-serif;letter-spacing:.15em;border-radius:8px;margin:6px}
+.cert-stamp.ok{color:#1b8a3a}.cert-stamp.bad{color:#c22}
+.cert-sig{display:flex;justify-content:space-between;gap:12px;margin-top:22px;font-size:13px;flex-wrap:wrap}.cert-n{margin-top:14px;font-size:11px;color:#888}
+.cert-btn{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}.cert-help{text-align:center;color:#c9d3dd}
+@media print{@page{size:A4;margin:12mm}body.certon>*:not(#cert){display:none!important}body.certon #cert{position:static;background:#fff;padding:0;overflow:visible}
+ .cert-btn,.cert-help{display:none!important}.cert-page{width:auto;border-radius:0;padding:0}.cert-name{border-bottom-color:#1d4f73}}
+
 </style>
 </head>
 <body>
@@ -173,24 +223,35 @@ code{font-family:"B612 Mono",monospace;background:light-dark(#eef2f6,#0b1015);pa
   <button class="card" data-go="mcdu"><span class="ci">⌨️</span><b>2 · Příprava FMS (MCDU)</b><span>Náhodný let s OFP a tabletem: INIT A/B, F-PLN, RAD NAV, PERF, FUEL PRED.</span></button>
   <button class="card" data-go="ovh-learn"><span class="ci">🎓</span><b>Výuka: cold & dark</b><span>24 kroků krok za krokem, s vysvětlením proč.</span></button>
   <button class="card" data-go="mcdu-learn"><span class="ci">🎓</span><b>Výuka: MCDU</b><span>46 kroků od zapnutí FMGC po přiblížení.</span></button>
-  <button class="card soon" disabled><span class="ci">🛫</span><b>3 · Pedestal a před startem</b><span>Brzy: start motorů, FCU, EFIS, TCAS, klapky, autobrzdy.</span></button>
-  <button class="card soon" disabled><span class="ci">📝</span><b>Přezkoušení</b><span>Brzy: celá příprava na čas, se skrytými nástrahami a certifikátem.</span></button>
+  <button class="card" data-go="ped"><span class="ci">🛫</span><b>3 · Pedestal a před startem</b><span>Povolení ATC, BARO, FCU, odpovídač, start motorů, klapky, trim, autobrzdy, T.O CONFIG, TCAS.</span></button>
+  <button class="card" data-go="ped-learn"><span class="ci">🎓</span><b>Výuka: před startem</b><span>29 kroků od povolení ATC po vstup na dráhu.</span></button>
+  <button class="card exam-card" data-go="exam"><span class="ci">📝</span><b>Přezkoušení</b><span>Celá příprava od cold & dark po vzlet, bez nápověd, se skrytými nástrahami a certifikátem v PDF.</span></button>
  </div>
  <p class="note" style="padding:0 max(4vw,14px)">Cvičná aplikace – zjednodušená logika systémů podle veřejně známých postupů, ne podle FCOM. Not for real world operation.</p>
 </div>
 <div id="v-ovh" class="view" hidden>
  <div class="ovh-head"><h1>Cold & dark – overhead panel</h1>
-  <div class="ctl"><button class="btn pri" id="ovhLearn">🎓 Výuka krok za krokem</button><button class="btn" id="ovhReset">Vrátit do cold & dark</button><label class="chk"><input type="checkbox" id="fastChk"> Zrychlený čas (ADIRS, APU)</label></div></div>
+  <div class="ctl"><button class="btn pri noexam" id="ovhLearn">🎓 Výuka krok za krokem</button><button class="btn noexam" id="ovhReset">Vrátit do cold & dark</button><label class="chk"><input type="checkbox" id="fastChk"> Zrychlený čas (ADIRS, APU)</label></div></div>
  <div class="lesson" id="ovhLesson" hidden></div>
  <div class="ovh-hint" id="ovhHint" hidden></div>
- <div class="ovh-grid"><div class="ecam" id="ecam"></div><div class="ovh-panels" id="ovhPanels"></div><aside class="side ovh-chk" id="ovhChk"></aside></div>
+ <div class="ovh-grid"><div class="ecam" id="ecam"></div><div class="ovh-panels" id="ovhPanels"></div><aside class="side ovh-chk noexam" id="ovhChk"></aside></div>
 </div>
+<div id="v-ped" class="view" hidden>
+ <div class="ovh-head"><h1>Pedestal a před startem</h1>
+  <div class="ctl"><button class="btn pri noexam" id="pedLearn">🎓 Výuka krok za krokem</button><button class="btn noexam" id="pedReset">Začít znovu (po cold & dark)</button><label class="chk"><input type="checkbox" id="pedFast"> Zrychlený čas (motory, APU)</label></div></div>
+ <div class="lesson" id="pedLesson" hidden></div>
+ <div class="ovh-hint" id="pedHint" hidden></div>
+ <div class="clr-card" id="pedClr"></div>
+ <div class="ovh-grid"><div class="ecam" id="pedEcam"></div><div class="ovh-panels glare" id="pedGlare"></div>
+  <div class="ovh-panels pedp" id="pedMain"></div><aside class="side ovh-chk noexam" id="pedChk"></aside></div>
+</div>
+<div id="v-exam" class="view" hidden><div class="exam-wrap" id="examBody"></div></div>
 <div id="v-mcdu" class="view" hidden>
 <header>
 <h1>Příprava FMS – cvičné MCDU A320</h1>
 <div class="ctl">
- <div class="lvl" role="group" aria-label="Obtížnost"><span>Obtížnost</span><button data-l="beg" aria-pressed="false">Začátečník</button><button data-l="mid" aria-pressed="false">Pokročilý</button><button data-l="exp" aria-pressed="false">Expert</button></div>
- <button class="btn pri" id="bNew">Nový náhodný let</button><button class="btn" id="bLearn">🎓 Výuka krok za krokem</button>
+ <div class="lvl noexam" role="group" aria-label="Obtížnost"><span>Obtížnost</span><button data-l="beg" aria-pressed="false">Začátečník</button><button data-l="mid" aria-pressed="false">Pokročilý</button><button data-l="exp" aria-pressed="false">Expert</button></div>
+ <button class="btn pri noexam" id="bNew">Nový náhodný let</button><button class="btn noexam" id="bLearn">🎓 Výuka krok za krokem</button>
 </div>
 <div class="flt"><b id="fltTitle">…</b><span class="note" id="fltSub"></span></div>
 </header>
@@ -201,7 +262,7 @@ code{font-family:"B612 Mono",monospace;background:light-dark(#eef2f6,#0b1015);pa
  <div class="top"><div class="lsks" id="lskL"></div><div class="screen" id="screen" aria-live="polite"></div><div class="lsks" id="lskR"></div></div>
  <div class="keys" id="keys"></div>
 </div>
-<div class="sim">
+<div class="sim noexam">
  <button class="btn" id="bEng">Nahodit motory</button>
  <button class="btn" id="bTo" disabled>Vzlet</button>
  <button class="btn" id="bReset">Začít let znovu</button>
@@ -219,11 +280,15 @@ code{font-family:"B612 Mono",monospace;background:light-dark(#eef2f6,#0b1015);pa
 </aside>
 </main>
 </div>
+<div class="exambar" id="examBar" hidden><b>📝 <span id="exT">00:00</span></b><button class="btn" data-exgo="ovh">Overhead</button><button class="btn" data-exgo="mcdu">MCDU</button><button class="btn" data-exgo="ped">Pedestal</button><button class="btn pri" id="bExEnd">✅ Hotovo – vyhodnotit</button></div>
+<div id="cert" hidden></div>
 <footer class="status" style="padding:0 16px 24px">Cvičná aplikace · letiště a dráhy jsou skutečné, procedury, frekvence a počasí vymyšlené · Not for real world navigation</footer>
 <script src="sound.js"></script>
 <script src="flightgen.js"></script>
 <script src="app.js"></script>
 <script src="cockpit.js"></script>
+<script src="ped.js"></script>
+<script src="exam.js"></script>
 <script src="shell.js"></script>
 </body>
 </html>
