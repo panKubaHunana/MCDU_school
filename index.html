@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCDU škola</title>
+<meta name="theme-color" content="#3f4b59">
+<meta name="description" content="Cvičné MCDU A320 s náhodně generovanými lety, OFP a tabletem.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MCDU škola">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=B612:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: věcný instruktor v kokpitu – klidný, přesný, česky, tykání
+   IDEA: skutečná řídicí jednotka MCDU (+ náhodný cvičný let s OFP a tabletem) z A320 zasazená do šedomodrého panelu kokpitu
+   PICTURE: celé MCDU (displej, boční tlačítka, klávesnice) je hlavní obraz stránky
+   COLOUR and TYPE: šedomodrý panel Airbusu, černý displej, barvy displeje cyan/zelená/amber; písmo B612 (písmo kokpitu Airbusu)
+   LAYOUT: MCDU vlevo, panel nápovědy / úkolu / kontroly vpravo; pod 900px pod sebou */
+:root{color-scheme:light dark;--bg:light-dark(#dfe4ea,#0f141a);--ink:light-dark(#18202a,#e6ebf0);--panel:light-dark(#ffffff,#18212b);--line:light-dark(#c4ccd6,#2b3846);--muted:light-dark(#566472,#9aa8b6);--accent:#1f8fb8;
+--bez:#566577;--bez2:#3f4b59;--key:#232a33;--keytxt:#f0f0f0;--cy:#35d5ef;--gr:#45e24c;--am:#ffa21c;--ye:#fff24d;--wh:#f2f2f2;--mg:#ff55e6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "B612",system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(4vw,14px) 6px}
+h1{margin:0;font-size:clamp(24px,3.4vw,36px);line-height:1.1;text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--muted);font-size:15px;max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:22px;padding:14px max(4vw,14px) 40px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.mcdu{margin-inline:auto}}
+/* ---- MCDU ---- */
+.mcdu{width:100%;max-width:520px;container-type:inline-size;background:linear-gradient(180deg,var(--bez),var(--bez2));border-radius:14px;padding:3.5cqi 2.5cqi 4cqi;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+.top{display:grid;grid-template-columns:9cqi 1fr 9cqi;gap:1.5cqi;align-items:stretch}
+.lsks{display:flex;flex-direction:column;gap:6.2cqi;padding-top:15.65cqi}
+.lsk{height:6cqi;border-radius:1.2cqi;border:0;background:var(--key);box-shadow:0 .5cqi 0 #12161b,inset 0 1px 0 rgba(255,255,255,.12);cursor:pointer;position:relative}
+.lsk::after{content:"";position:absolute;top:50%;left:22%;right:22%;height:2px;background:#cfd6dd;transform:translateY(-50%)}
+.lsk:active,.k:active,.lsk.hit,.k.hit{transform:translateY(.4cqi);box-shadow:0 .1cqi 0 #12161b}
+.screen{background:#050608;border-radius:1.4cqi;padding:2.2cqi 1.6cqi;border:1.2cqi solid #2c3440;font-family:"B612 Mono",ui-monospace,monospace;font-size:4.3cqi;line-height:1;display:flex;flex-direction:column;user-select:none;overflow:hidden}
+.row{display:grid;grid-template-columns:repeat(24,1fr);height:6.1cqi;align-items:center}
+.row span{text-align:center;white-space:pre;font-weight:700;overflow:hidden}
+.row span.s{font-size:.78em;font-weight:400}
+.w{color:var(--wh)}.c{color:var(--cy)}.g{color:var(--gr)}.a{color:var(--am)}.y{color:var(--ye)}.m{color:var(--mg)}
+.row span.box::before{content:"";display:inline-block;width:.62em;height:.78em;border:.11em solid var(--am);vertical-align:-.08em}
+.keys{margin-top:3cqi;display:grid;gap:1.6cqi}
+.krow{display:grid;gap:1.6cqi;grid-template-columns:repeat(6,1fr)}
+.k{border:0;border-radius:1.2cqi;background:var(--key);color:var(--keytxt);font:700 2.6cqi/1.05 "B612",sans-serif;padding:1.6cqi .4cqi;min-height:8cqi;cursor:pointer;box-shadow:0 .5cqi 0 #12161b,inset 0 1px 0 rgba(255,255,255,.12)}
+.k.pg{color:#f2f2f2}.k.on{outline:2px solid var(--cy)}
+.k.al.wide{font-size:2.4cqi}.k.al{font-size:3.6cqi;border-radius:50%;aspect-ratio:1;min-height:0;padding:0}
+.k.num{font-size:3.8cqi;border-radius:50%;aspect-ratio:1;min-height:0;padding:0}
+.pad{display:grid;grid-template-columns:3fr 5fr;gap:3cqi;align-items:start}
+.alpha{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4cqi}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqi}
+.k:focus-visible,.lsk:focus-visible,button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.sim{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+.btn{font:700 15px "B612",sans-serif;min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn[disabled]{opacity:.45;cursor:default}
+.status{margin-top:8px;text-align:center;font-size:14px;color:var(--muted)}
+/* ---- side panel ---- */
+.side{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{flex:1 0 auto;min-height:48px;padding:10px 14px;border:0;background:none;color:var(--muted);font:700 15px "B612",sans-serif;cursor:pointer;border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.pane{padding:16px 18px 20px}
+.pane h2{margin:0 0 6px;font-size:21px;line-height:1.2}
+.pane h3{margin:18px 0 6px;font-size:16px}
+.pane p{margin:6px 0;max-width:70ch}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700}
+td.n{text-align:right;white-space:nowrap}
+code{font-family:"B612 Mono",monospace;background:light-dark(#eef2f6,#0b1015);padding:1px 5px;border-radius:5px;color:light-dark(#0b6f86,#4fdcf3);white-space:nowrap}
+.ok{color:light-dark(#137a2b,#5be36a);font-weight:700}.bad{color:light-dark(#b42318,#ff7b6b);font-weight:700}.mid{color:light-dark(#9a5b00,#ffb44a);font-weight:700}
+.score{font-size:30px;font-weight:700;margin:4px 0}
+.note{font-size:13.5px;color:var(--muted)}
+.tip{border-left:4px solid var(--am);padding:8px 12px;background:light-dark(#fff6e8,#2a2013);border-radius:0 8px 8px 0;margin:10px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--muted);font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+.flt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:10px}
+.flt b{font-size:18px}.flt .note{flex-basis:100%}
+.ofp{font:12.5px/1.45 "B612 Mono",ui-monospace,monospace;background:light-dark(#f4f6f8,#0b1015);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;white-space:pre;margin-top:10px}
+.tab-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.tab-form label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.tab-form input{font:16px "B612 Mono",monospace;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:light-dark(#fff,#0b1015);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;margin:14px 0 4px;font-size:15px;min-height:44px}
+.chk input{width:20px;height:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>MCDU škola – cvičné MCDU A320</h1>
+<div class="flt"><b id="fltTitle">…</b><button class="btn pri" id="bNew">Nový náhodný let</button><span class="note" id="fltSub"></span></div>
+</header>
+<main>
+<section aria-label="MCDU">
+<div class="mcdu" id="mcdu">
+ <div class="top"><div class="lsks" id="lskL"></div><div class="screen" id="screen" aria-live="polite"></div><div class="lsks" id="lskR"></div></div>
+ <div class="keys" id="keys"></div>
+</div>
+<div class="sim">
+ <button class="btn" id="bEng">Nahodit motory</button>
+ <button class="btn" id="bTo" disabled>Vzlet</button>
+ <button class="btn" id="bReset">Začít let znovu</button>
+</div>
+<div class="status" id="status"></div>
+</section>
+<aside class="side">
+ <div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-help" aria-selected="true">Nápověda</button>
+  <button class="tab" role="tab" id="t-ofp" aria-selected="false">OFP</button>
+  <button class="tab" role="tab" id="t-tab" aria-selected="false">Tablet</button>
+  <button class="tab" role="tab" id="t-chk" aria-selected="false">Kontrola</button>
+ </div>
+ <div class="pane" id="pane"></div>
+</aside>
+</main>
+<footer class="status" style="padding:0 16px 24px">Cvičná aplikace · letiště a dráhy jsou skutečné, procedury, frekvence a počasí vymyšlené · Not for real world navigation</footer>
+<script src="flightgen.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
