@@ -294,7 +294,8 @@ function apprLsk(k){const v=S.sp;
  if(k==='R2'){if(v==='CLR'){take();S.baro=null;return}if(!/^\d{1,5}$/.test(v))return say('FORMAT ERROR');const n=+v;if(n>9999)return say('ENTRY OUT OF RANGE');take();S.baro=n;S.radio=null;return}
  if(k==='R3'){if(v==='CLR'){take();S.radio=null;return}if(v==='NO'){take();S.radio='NO';S.baro=null;return}if(!/^\d{1,3}$/.test(v))return say('FORMAT ERROR');const n=+v;if(n>700)return say('ENTRY OUT OF RANGE');take();S.radio=n;S.baro=null;return}
  if(k==='R4'){S.ldg='CONF3';return}if(k==='R5'){S.ldg='FULL';return}say('NOT ALLOWED')}
-PAGES.NA={r(){C(0,'NEDOSTUPNE');C(5,'TATO STRANKA');C(7,'NENI V CVICNEM MCDU');C(10,'POUZIJ INIT, F-PLN,','w',true);C(11,'RAD NAV, PERF, FUEL PRED','w',true)},l(){}};
+const NAK={DIR:'DIR',PROG:'PROG',DATA:'DATA',SEC:'SEC F-PLN',ATC:'ATC COMM',APT:'AIRPORT'};
+PAGES.NA={r(){C(0,(NAK[S.naKey]||'')+' NEDOSTUPNE');C(4,'ZMACKL JSI '+(NAK[S.naKey]||'?'),'a');C(6,'TATO STRANKA');C(7,'NENI V CVICNEM MCDU');C(10,'POUZIJ INIT, F-PLN,','w',true);C(11,'RAD NAV, PERF, FUEL PRED','w',true)},l(){}};
 function initRequest(){if(!(S.from===F.from&&S.to===F.to))return say('NOT ALLOWED');
  Object.assign(S,{altn:F.altn,flt:F.fltNo,ci:F.ci,fl:F.fl,flTemp:F.crzTemp,rwy:F.rwyDep,sid:F.sid,appr:F.appr,star:F.star,ins:true,disc:false,
   taxi:F.taxi,taxiE:true,zfw:F.zfw,block:F.block,rsvF:F.cont,altnF:null,finF:F.fin,tw:F.wc,twE:true});say('INIT B NEEDS ZFWCG','a')}
@@ -310,14 +311,14 @@ function lsk(k){const p=PAGES[S.page];S.msg=null;if(p&&p.l)p.l(k);draw()}
 function goPage(p){S.msg=null;
  if(p==='INIT')S.page=S.page==='INITA'?(S.eng?'FUEL':'INITB'):'INITA';
  else if(p==='FPLN'){S.page='FPLN';S.scroll=0}else if(p==='RAD')S.page='RAD';else if(p==='FUEL')S.page='FUEL';
- else if(p==='PERF'){S.page='PERF';S.phase=S.air?'CLB':'TO'}else if(p==='MENU')S.page='MENU';else S.page='NA';draw()}
+ else if(p==='PERF'){S.page='PERF';S.phase=S.air?'CLB':'TO'}else if(p==='MENU')S.page='MENU';else{if(S.page!=='NA')S.prevPage=S.page;S.page='NA';S.naKey=p}draw()}
 function slew(d){const p=PAGES[S.page];S.msg=null;
  if((d==='L'||d==='R')&&p.slew)p.slew();else if(d==='U'&&p.up)p.up();else if(d==='D'&&p.down)p.down();draw()}
 
 const lL=$('lskL'),lR=$('lskR');
 for(let i=1;i<=6;i++)for(const [el,s] of [[lL,'L'],[lR,'R']]){const b=document.createElement('button');b.className='lsk';b.setAttribute('aria-label','Tlačítko '+i+s);b.onclick=()=>{flash(b);lsk(s+i)};el.appendChild(b)}
 const pg=[['DIR','DIR'],['PROG','PROG'],['PERF','PERF'],['INIT','INIT'],['DATA','DATA'],['',''],['F-PLN','FPLN'],['RAD<br>NAV','RAD'],['FUEL<br>PRED','FUEL'],['SEC<br>F-PLN','SEC'],['ATC<br>COMM','ATC'],['MCDU<br>MENU','MENU'],['AIR<br>PORT','APT'],['',''],['←','sL'],['↑','sU'],['',''],['',''],['',''],['',''],['→','sR'],['↓','sD'],['',''],['','']];
-$('keys').innerHTML='<div class="krow">'+pg.map(([t,p])=>p?`<button class="k pg" data-p="${p}">${t}</button>`:'<span></span>').join('')+'</div>'+
+$('keys').innerHTML='<div class="krow">'+pg.map(([t,p])=>p?`<button class="k pg${['DIR','PROG','DATA','SEC','ATC','APT'].includes(p)?' off':''}" data-p="${p}">${t}</button>`:'<span></span>').join('')+'</div>'+
  '<div class="pad"><div class="nums">'+['1','2','3','4','5','6','7','8','9','.','0','+/-'].map(n=>`<button class="k num" data-k="${n}">${n}</button>`).join('')+'</div>'+
  '<div class="alpha">'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat(['/','SP','OVFY','CLR']).map(a=>`<button class="k al${a.length>1?' wide':''}" data-k="${a}">${a==='OVFY'?'Δ':a}</button>`).join('')+'</div></div>';
 $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;flash(b);
@@ -464,11 +465,12 @@ function lessonTick(){if(!LS.on)return;const st=lessonSteps();let g=0;while(LS.i
 function hlTargets(){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));const bar=$('lessonBar');
  if(!LS.on){bar.hidden=true;return}const st=lessonSteps(),s=st[LS.i];bar.hidden=false;
  bar.innerHTML=`<div class="lb-top"><span class="lb-n">Výuka · krok ${LS.i+1}/${st.length}</span><div class="lb-prog"><i style="width:${Math.round(LS.i/(st.length-1)*100)}%"></i></div></div>
- <b class="lb-t">${s.t}</b><p class="lb-a">${s.a}</p>${s.d?`<p class="lb-d">${s.d}</p>`:''}${s.o?`<p class="lb-o">📄 V OFP: ${s.o}</p>`:''}
+ ${S.page==='NA'?`<p class="lb-w">⚠️ Zmáčkl jsi klávesu <b>${NAK[S.naKey]||''}</b> – ta v cvičném MCDU není. <button class="btn" id="lBack">↩ Vrátit se</button></p>`:''}<b class="lb-t">${s.t}</b><p class="lb-a">${s.a}</p>${s.d?`<p class="lb-d">${s.d}</p>`:''}${s.o?`<p class="lb-o">📄 V OFP: ${s.o}</p>`:''}
  <div class="lb-btn"><button class="btn" id="lPrev" ${LS.i?'':'disabled'}>◀ Zpět</button><button class="btn ${s.m?'pri':''}" id="lNext">${s.end?'Dokončit':s.m?'Dál ▶':'Přeskočit'}</button><button class="btn" id="lStop">Ukončit výuku</button></div>`;
  $('lPrev').onclick=()=>{LS.i=Math.max(0,LS.i-1);draw()};
  $('lNext').onclick=()=>{if(s.end){LS.on=false;tab='chk';selTab()}else LS.i++;draw()};
  $('lStop').onclick=()=>{LS.on=false;draw()};
+ const lb=$('lBack');if(lb)lb.onclick=()=>{S.page=S.prevPage||'MENU';draw()};
  for(const h of s.h||[]){let el=null;
   if(/^[LR][1-6]$/.test(h))el=document.querySelector(`#lsk${h[0]} .lsk:nth-child(${h[1]})`);
   else if(h.startsWith('k:'))el=document.querySelector(`button[data-p="${h.slice(2)}"],button[data-k="${h.slice(2)}"]`);
