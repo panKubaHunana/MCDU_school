@@ -400,6 +400,8 @@ function renderSide(){
  const tl=$('tLoad');if(tl)tl.onclick=()=>{T.loaded={pax:T.pax,cargo:T.cargo,fuel:T.fuel};draw()};
  if(aid&&$(aid)&&aid[0]==='t'&&aid!=='tLoad'){}}
 for(const [id,t] of [['t-help','help'],['t-ofp','ofp'],['t-tab','tab'],['t-chk','chk']])$(id).onclick=()=>{tab=t;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.id===id));renderSide()};
+$('mcdu').addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+{let last=0;$('mcdu').addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&e.target.closest('button')){e.preventDefault();e.target.closest('button').click()}last=n},{passive:false})}
 draw();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }

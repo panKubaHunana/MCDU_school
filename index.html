@@ -23,6 +23,8 @@
 --bez:#566577;--bez2:#3f4b59;--key:#232a33;--keytxt:#f0f0f0;--cy:#35d5ef;--gr:#45e24c;--am:#ffa21c;--ye:#fff24d;--wh:#f2f2f2;--mg:#ff55e6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+/* mobil: žádný zoom dvojklikem na MCDU a tlačítkách */
+.mcdu,.mcdu *,.sim,.btn,.tab{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "B612",system-ui,sans-serif;overflow-x:clip}
 header{padding:20px max(4vw,14px) 6px}
 h1{margin:0;font-size:clamp(24px,3.4vw,36px);line-height:1.1;text-wrap:balance}
