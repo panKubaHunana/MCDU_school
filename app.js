@@ -10,6 +10,7 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let seed=load('mcdu-seed',null);if(seed==null)seed=Math.floor(Math.random()*1e9);
 let lvl=load('mcdu-lvl','beg');
 let F=generate(seed,lvl);
+{const c=load('mcdu-chg',null);if(c&&c.seed===seed&&c.chg)F.chg=c.chg}
 const blankT=()=>({pax:0,cargo:0,fuel:0,loaded:null});
 const blank=()=>({page:'MENU',sp:'',msg:null,msgC:'w',
  from:null,to:null,altn:null,flt:null,ci:null,fl:null,flTemp:null,tropo:36090,
@@ -25,8 +26,9 @@ const R0=rngOf(seed^0x5bd1e995),initFuel=Math.round((2500+R0()*6000)/10)*10;
 let hints=load('mcdu-hints',true),tab='help';
 let LS=Object.assign({on:false,i:0},load('mcdu-lesson',{}));
 let EXAM=false;
+const TD=()=>F.chg?Object.assign({},F,F.chg):F;
 const H_ON=()=>lvl!=='exp'&&hints&&!EXAM;
-const save=()=>{store('mcdu-state',S);store('mcdu-tablet',T);store('mcdu-seed',seed);store('mcdu-state-seed',seed);store('mcdu-hints',hints);store('mcdu-lvl',lvl);store('mcdu-lesson',LS)};
+const save=()=>{store('mcdu-chg',{seed,chg:F.chg||null});store('mcdu-state',S);store('mcdu-tablet',T);store('mcdu-seed',seed);store('mcdu-state-seed',seed);store('mcdu-hints',hints);store('mcdu-lvl',lvl);store('mcdu-lesson',LS)};
 function newFlight(s){seed=s!=null?s:Math.floor(Math.random()*1e9);F=generate(seed,lvl);S=blank();T=blankT();draw()}
 
 /* ================= VÝPOČTY ================= */
@@ -200,7 +202,7 @@ PAGES.DEP={r(){const t=S.tmp;C(0,'DEPARTURES FROM '+S.from);
  l(k){const t=S.tmp,i=+k[1]-2;
   if(k==='L1'&&t.rwy){t.rwy=null;t.sid=null;return}
   if(k==='L6'){if(t.rwy&&(t.rwy!==S.rwy||t.sid!==S.sid)){S.tmp={rwy:S.rwy,sid:S.sid};return}S.page='FPLN';return}
-  if(k==='R6'){if(t.rwy&&(t.rwy!==S.rwy||t.sid!==S.sid)){if(t.sid!==S.sid)S.disc=true;S.rwy=t.rwy;S.sid=t.sid;S.ins=true;S.page='FPLN'}return}
+  if(k==='R6'){if(t.rwy&&(t.rwy!==S.rwy||t.sid!==S.sid)){if(t.sid!==S.sid)S.disc=true;const rc=S.rwy&&t.rwy!==S.rwy&&(S.v1!=null||S.vr!=null||S.v2!=null);S.rwy=t.rwy;S.sid=t.sid;S.ins=true;S.page='FPLN';if(rc){S.v1=S.vr=S.v2=null;say('CHECK TAKE OFF DATA','a')}}return}
   if(k[0]!=='L'||i<0)return;
   if(!t.rwy){const e=ends(S.from)[i];if(e){t.rwy=e;t.sid=null}return}
   const sd=sidsOf()[t.rwy],list=['NO SID',...(sd?[sd.name]:[])],s=list[i];if(s)t.sid=s==='NO SID'?null:s}};
@@ -376,7 +378,7 @@ function checks(){const t=tlbsKg(),cg=tabCG(),efob=(()=>{const tr=trip(),fo=S.en
  return[
  ['INIT A','FROM/TO',F.from+'/'+F.to,S.from===F.from&&S.to===F.to],['INIT A','ALTN',F.altn,S.altn===F.altn],['INIT A','FLT NBR',F.fltNo,S.flt===F.fltNo],
  ['INIT A','COST INDEX',F.ci,S.ci===F.ci],['INIT A','CRZ FL','FL'+String(F.fl).padStart(3,'0'),S.fl===F.fl],
- ['F-PLN','Dráha + SID',F.rwyDep+' / '+F.sid,S.rwy===F.rwyDep&&S.sid===F.sid],['F-PLN','APPR + STAR',F.appr+' / '+F.star,S.appr===F.appr&&S.star===F.star],['F-PLN','Diskontinuita','smazaná',S.ins&&!S.disc],
+ ['F-PLN','Dráha + SID',TD().rwyDep+' / '+TD().sid,S.rwy===TD().rwyDep&&S.sid===TD().sid],['F-PLN','APPR + STAR',F.appr+' / '+F.star,S.appr===F.appr&&S.star===F.star],['F-PLN','Diskontinuita','smazaná',S.ins&&!S.disc],
  ['Tablet','Náklad (payload)',Math.round(F.payload*LBS).toLocaleString('cs')+' lbs',t&&near(t.pay,F.payload,150),t&&t.pay<F.payload-150?`Chybí ${Math.round(F.payload-t.pay)} kg nákladu – dorovnej v Cargo.`:''],
  ['Tablet','Palivo',Math.round(F.block*LBS).toLocaleString('cs')+' lbs',t&&near(t.fuel,F.block,100),t&&t.fuel<F.block-100?`Chybí ${Math.round(F.block-t.fuel)} kg paliva!`:''],
  ['INIT B','ZFW',kt(F.zfw),near(S.zfw,F.zfw,150),S.zfw!=null&&near(S.zfw,BEW,300)?'Zadal jsi prázdné letadlo (BEW 42 500)!':S.zfw!=null&&near(S.zfw,62800,100)?'Zadal jsi MAXIMUM ZFW!':''],
@@ -384,7 +386,7 @@ function checks(){const t=tlbsKg(),cg=tabCG(),efob=(()=>{const tr=trip(),fo=S.en
  ['INIT B','BLOCK',kt(F.block),near(S.block,F.block,60)],['INIT B','TAXI',kt(F.taxi),S.taxiE&&near(S.taxi,F.taxi,60)],['INIT B','RTE RSV',kt(F.cont),near(rsv(),F.cont,70)],
  ['INIT B','ALTN fuel',kt(F.altF),near(altnFuel(),F.altF,70)],['INIT B','FINAL',kt(F.fin)+' / 0030',near(finFuel(),F.fin,70)],
  ['INIT B','TRIP WIND',(F.wc<0?'HD':'TL')+String(Math.abs(F.wc)).padStart(3,'0'),S.tw===F.wc],['INIT B','TOW (kontrola)','≈ '+kt(F.tow),near(tow(),F.tow,300)],
- ['PERF TO','V1 / VR / V2',F.v1+' / '+F.vr+' / '+F.v2,S.v1===F.v1&&S.vr===F.vr&&S.v2===F.v2],['PERF TO','FLAPS/THS',F.flaps+'/UP… nebo DN…',S.flaps===F.flaps&&S.ths!=null],['PERF TO','FLEX',F.flex,S.flex===F.flex],
+ ['PERF TO','V1 / VR / V2',TD().v1+' / '+TD().vr+' / '+TD().v2,S.v1===TD().v1&&S.vr===TD().vr&&S.v2===TD().v2],['PERF TO','FLAPS/THS',F.flaps+'/UP… nebo DN…',S.flaps===F.flaps&&S.ths!=null],['PERF TO','FLEX',TD().flex,S.flex===TD().flex],
  ['PERF APPR','QNH',F.wa.qnh,String(S.qnh)===String(F.wa.qnh)],['PERF APPR','TEMP',F.wa.oat,S.temp===F.wa.oat],['PERF APPR','MAG WIND',String(F.wa.wdir).padStart(3,'0')+'/'+String(F.wa.wspd).padStart(2,'0'),S.wdir===F.wa.wdir&&S.wspd===F.wa.wspd],
  ['PERF APPR','BARO (DA)',F.apprs[F.rwyArr].da,near(S.baro,F.apprs[F.rwyArr].da,10)],['PERF APPR','LDG CONF','FULL',S.ldg==='FULL'],
  ['Bezpečnost','EFOB ≥ MIN DEST FOB','po nahození motorů',S.eng&&efob!=null&&minDest()!=null&&efob>=minDest()-50,S.eng&&efob!=null&&minDest()!=null&&efob<minDest()-50?'EFOB je oranžové – s tímhle palivem nevzlétej!':'']]}
@@ -470,7 +472,7 @@ function hlTargets(){document.querySelectorAll('.hl').forEach(e=>e.classList.rem
  ${S.page==='NA'?`<p class="lb-w">⚠️ Zmáčkl jsi klávesu <b>${NAK[S.naKey]||''}</b> – ta v cvičném MCDU není. <button class="btn" id="lBack">↩ Vrátit se</button></p>`:''}<b class="lb-t">${s.t}</b><p class="lb-a">${s.a}</p>${s.d?`<p class="lb-d">${s.d}</p>`:''}${s.o?`<p class="lb-o">📄 V OFP: ${s.o}</p>`:''}
  <div class="lb-btn"><button class="btn" id="lPrev" ${LS.i?'':'disabled'}>◀ Zpět</button><button class="btn ${s.m?'pri':''}" id="lNext">${s.end?'Dokončit':s.m?'Dál ▶':'Přeskočit'}</button><button class="btn" id="lStop">Ukončit výuku</button></div>`;
  $('lPrev').onclick=()=>{LS.i=Math.max(0,LS.i-1);draw()};
- $('lNext').onclick=()=>{if(s.end){LS.on=false;tab='chk';selTab()}else LS.i++;draw()};
+ $('lNext').onclick=()=>{if(s.end){LS.on=false;tab='chk';selTab();typeof BADGE!=='undefined'&&BADGE.award('mcdu')}else LS.i++;draw()};
  $('lStop').onclick=()=>{LS.on=false;draw()};
  const lb=$('lBack');if(lb)lb.onclick=()=>{S.page=S.prevPage||'MENU';draw()};
  for(const h of s.h||[]){let el=null;
@@ -498,7 +500,9 @@ function autofill(){const cg=26.6-F.pax*0.013,need=Math.max(0,lbs(F.payload)-F.p
  Object.assign(S,{from:F.from,to:F.to,altn:F.altn,flt:F.fltNo,ci:F.ci,fl:F.fl,rwy:F.rwyDep,sid:F.sid,appr:F.appr,star:F.star,ins:true,disc:false,tmp:null,
   zfw:F.zfw,zfwcg:tabCG(),block:F.block,taxi:F.taxi,taxiE:true,rsvF:F.cont,altnF:F.altF,finF:F.fin,tw:F.wc,twE:true,
   v1:F.v1,vr:F.vr,v2:F.v2,flaps:F.flaps,ths:'UP0.5',flex:F.flex,qnh:F.wa.qnh,temp:F.wa.oat,wdir:F.wa.wdir,wspd:F.wa.wspd,baro:F.apprs[F.rwyArr].da,ldg:'FULL',page:'INITA'});draw()}
-window.MCDU={get F(){return F},get S(){return S},get T(){return T},checks,lvl:()=>lvl,elapsed,autofill,
+function runwayChange(){const o=F.pairDep.find(e=>e!==F.rwyDep);if(!o||!F.sids[o])return null;const fd=F.wd.wet?F.flex+2:F.flex,wet=F.wd.wet,vr=F.vr+1;
+ F.chg=Object.assign(F.chg||{},{rwyDep:o,sid:F.sids[o].name,vr,v1:wet?vr-6:vr,v2:vr+1,flex:fd-(wet?2:0)-3});save();draw();return F.chg}
+window.MCDU={get F(){return F},TD,runwayChange,chg(o){F.chg=Object.assign(F.chg||{},o);save();draw()},get S(){return S},get T(){return T},checks,lvl:()=>lvl,elapsed,autofill,
  exam(on){EXAM=!!on;LS.on=false;draw()},newExam(l){lvl=l;LS.on=false;newFlight();S.lesson=false;save()},
  setTablet(t){T=Object.assign(blankT(),t);draw()},tankKg:()=>{const t=tlbsKg();return t?Math.round(t.fuel):null},
  setEng(on){if(S.eng===!!on)return;S.eng=!!on;if(!S.eng)S.air=false;if(S.page==='INITB'&&S.eng)S.page='FUEL';if(S.page==='FUEL'&&!S.eng)S.page='INITB';draw()},

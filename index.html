@@ -117,6 +117,7 @@ code{font-family:"B612 Mono",monospace;background:light-dark(#eef2f6,#0b1015);pa
 .sp-tap{font-size:13px;color:#7f90a2}
 @keyframes rise{from{transform:translateY(20px) scale(.94);opacity:0}}@keyframes load{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.sp-logo,.sp-bar i{animation:none}.sp-bar i{width:100%}}
+.topbar[hidden]{display:none!important}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:8px max(3vw,10px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .topbar b{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhead{display:flex;gap:18px;align-items:center;padding:24px max(4vw,14px) 8px}.m-logo{width:84px;height:84px;flex:none}
@@ -187,6 +188,70 @@ code{font-family:"B612 Mono",monospace;background:light-dark(#eef2f6,#0b1015);pa
 #v-ped,#v-ped *{touch-action:manipulation}
 #v-ped .glare{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 #v-ped .pedp{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+/* ---- menu (nový vzhled) ---- */
+.hero{position:relative;overflow:hidden;color:#e9f1f8;padding:26px max(4vw,14px) 22px;background:radial-gradient(1200px 300px at 80% -40%,#2a5d8a 0,transparent 60%),radial-gradient(2px 2px at 20% 30%,#fff8,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff9,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff6,transparent),linear-gradient(160deg,#0b1726,#13314f 60%,#1d4a73)}
+.hero-plane{position:absolute;right:-30px;bottom:-6px;width:min(64vw,620px);opacity:.9;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45));animation:fly 7s ease-in-out infinite}
+@keyframes fly{50%{transform:translateY(-8px) rotate(-1deg)}}@media(prefers-reduced-motion:reduce){.hero-plane{animation:none}}
+.hero-in{position:relative;display:flex;gap:18px;align-items:center;max-width:720px}.hero h1{color:#fff}.hero .sub{color:#b9cbe0}
+.hero-stats{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.hero-stats div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 12px;min-width:92px;backdrop-filter:blur(4px)}
+.hero-stats b{display:block;font:700 20px "B612 Mono",monospace;color:#35d5ef}.hero-stats small{color:#b9cbe0;font-size:12px}
+@media(max-width:600px){.hero-plane{width:120vw;right:-40vw;opacity:.25}}
+.sec{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:22px max(4vw,14px) 8px}
+.journey{list-style:none;margin:0;padding:0 max(4vw,14px);display:grid;gap:10px;position:relative}
+.ph{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.ph:not(:last-child)::after{content:"";position:absolute;left:35px;top:100%;height:10px;border-left:3px dotted var(--accent)}
+.pn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 18px "B612",sans-serif;color:#fff;background:linear-gradient(160deg,#1f8fb8,#13314f)}
+.pc{display:grid;gap:4px}.pc b{font-size:18px}.pc small{color:var(--muted);font-size:14px}.pa{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pst{font-size:13px;font-weight:700;color:var(--gr);white-space:nowrap}
+@media(max-width:600px){.ph{grid-template-columns:36px 1fr}.pn{width:36px;height:36px}.pst{grid-column:2}.ph:not(:last-child)::after{left:31px}}
+.quiz-card{border:2px solid #6b4bd6}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.bdg{display:grid;justify-items:center;text-align:center;gap:2px;padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);opacity:.45;filter:grayscale(1)}
+.bdg.on{opacity:1;filter:none;border-color:var(--am);box-shadow:0 0 0 1px var(--am) inset}.bdg span{font-size:28px}.bdg b{font-size:13.5px}.bdg small{font-size:11.5px;color:var(--muted)}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:80;display:flex;gap:12px;align-items:center;background:#13314f;color:#fff;border:2px solid var(--am);border-radius:14px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:tin .4s ease-out;transition:opacity .6s}
+.toast span{font-size:30px}.toast small{display:block;color:#b9cbe0}.toast.out{opacity:0}@keyframes tin{from{transform:translate(-50%,-30px);opacity:0}}
+/* ---- ATC ---- */
+.atc-pop{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(5,10,16,.6);padding:16px}.atc-pop[hidden]{display:none}
+.atc-box{max-width:560px;background:var(--panel);color:var(--ink);border:2px solid var(--am);border-radius:16px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:tin .3s}
+.atc-h{font-weight:800;font-size:18px;margin-bottom:6px}.atc.chg{color:light-dark(#9a5b00,#ffc46b)}
+/* ---- pojíždění a vzlet ---- */
+.tko-steps{display:flex;flex-wrap:wrap;gap:6px;padding:10px max(4vw,14px) 0}.tko-steps .st{font-size:12.5px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+.tko-steps .st.ok{color:var(--gr);border-color:var(--gr)}.tko-steps .st.cur{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tko-main{padding:12px max(4vw,14px) 60px}
+.tk-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:900px){.tk-grid{grid-template-columns:minmax(0,1fr)}}
+.card2{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.card2 h3{margin:4px 0 8px}
+.map{width:100%;border-radius:10px;display:block;margin-bottom:10px}
+.tk-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:8px 0}
+.hb{font:700 14px "B612",sans-serif;min-height:48px;min-width:96px;padding:6px 12px;border-radius:10px;border:1px solid #11151a;background:#262d36;color:#e3e9ef;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.hb.on{background:#1f8fb8}.hb.big,.btn.big{min-height:58px;font-size:16px;padding:10px 18px}
+.btn.stop{background:#c62828;color:#fff;border-color:#8e1b1b;font-weight:800;min-height:52px}.btn.stop:disabled{opacity:.4}.btn.done{opacity:.55;text-decoration:line-through}
+.tk-fly{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}@media(max-width:700px){.tk-fly{grid-template-columns:minmax(0,1fr)}}
+.pfdw{padding:6px}.pfd{width:100%;display:block}.ewdt{font-size:14px}
+.tk-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.tk-grp{display:grid;gap:6px;align-content:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}.tk-grp>span{font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:700}
+.ecamact .btn{font:700 12px "B612 Mono",monospace;text-align:left}
+.mwrow{display:flex;gap:8px;margin-top:8px}.mwrow .mwb{display:grid;place-items:center}
+.fctl{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:10px 0}.stick{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#2f3842,#1a1f26);border:3px solid #444;position:relative;touch-action:none;cursor:grab}
+.stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#6b7884,#2b333c);box-shadow:0 4px 10px rgba(0,0,0,.5);pointer-events:none}
+.stick::before,.stick::after{content:"";position:absolute;background:#555}.stick::before{left:50%;top:8px;bottom:8px;width:1px}.stick::after{top:50%;left:8px;right:8px;height:1px}
+.fc{display:grid;grid-template-columns:1fr 120px 20px;gap:8px;align-items:center;margin:4px 0}.fc .bar{height:8px;background:#222;border-radius:4px;position:relative}.fc .bar i{position:absolute;top:-4px;width:6px;height:16px;margin-left:-3px;background:#45e24c;border-radius:2px}
+#v-tko,#v-tko *{touch-action:manipulation}#v-tko .hb,#v-tko .stick{touch-action:none}
+/* ---- kvíz ---- */
+.quiz-wrap{min-height:calc(100vh - 60px);padding:16px max(3vw,10px) 40px;background:radial-gradient(900px 500px at 50% 0,#1d2f7a,#080d2b 70%);color:#eef2ff}
+.qz-start{max-width:760px;margin:0 auto;text-align:center}.qz-start .badges{margin-top:20px;text-align:left}.qz-start .bdg{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.15);color:#eef2ff}.qz-start .bdg small{color:#b8c2ea}
+.qz-logo{font-size:64px;filter:drop-shadow(0 0 18px #ffd54a)}
+.qz{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;max-width:1100px;margin:0 auto}@media(max-width:800px){.qz{grid-template-columns:minmax(0,1fr)}.qz-lad{order:-1;display:flex!important;overflow-x:auto;gap:6px;scroll-behavior:smooth}.qz-lad li{white-space:nowrap;flex:none}}
+.qz-ll{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ll{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #8ea2ff;background:#121d5a;color:#fff;font:700 14px "B612",sans-serif;cursor:pointer}.ll.used{opacity:.3;text-decoration:line-through}
+.qz-q{margin:18px 0;padding:18px 26px;font-size:clamp(18px,2.4vw,24px);text-align:center;background:linear-gradient(180deg,#14206b,#0a1240);border:2px solid #8ea2ff;clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%)}
+.qz-q small{display:block;font-size:13px;color:#ffd54a;margin-bottom:6px}
+.qz-a{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.qz-a{grid-template-columns:1fr}}
+.ans{min-height:58px;padding:10px 26px;text-align:left;font:15px/1.3 "B612",sans-serif;color:#fff;background:linear-gradient(180deg,#14206b,#0a1240);border:2px solid #8ea2ff;cursor:pointer;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
+.ans b{color:#ffd54a}.ans:hover:not(:disabled){background:#22318f}.ans.lock{background:#e08a00;border-color:#ffd54a}.ans.lock b{color:#111}.ans.right{background:#1a8f3a;border-color:#7dff9b;animation:pulse2 .5s 3}.ans.wrong{background:#9b1c1c}.ans.gone{opacity:.15}
+@keyframes pulse2{50%{filter:brightness(1.4)}}
+.qz-help{margin:14px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,.07)}.vote{display:flex;gap:14px;height:120px;align-items:flex-end;margin-top:8px}.vote div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%}.vote i{display:block;width:70%;background:#ffd54a;border-radius:4px 4px 0 0}
+.qz-why{margin:14px 0;padding:12px;border-radius:12px}.qz-why.ok{background:rgba(26,143,58,.35)}.qz-why.bad{background:rgba(155,28,28,.4)}
+.qz-lad{list-style:none;margin:0;padding:10px;border-radius:12px;background:rgba(0,0,0,.25);font:700 14px "B612 Mono",monospace;display:grid;gap:2px}.qz-lad li{padding:4px 10px;border-radius:6px;color:#ffd54a}.qz-lad li.safe{color:#fff}.qz-lad li.done{opacity:.5}.qz-lad li.cur{background:#e08a00;color:#111;opacity:1}
+.quiz-wrap .btn{background:#121d5a;color:#fff;border-color:#8ea2ff}.quiz-wrap .btn.pri{background:#e08a00;border-color:#ffd54a;color:#111}
 /* ---- přezkoušení ---- */
 .exam-card{border:2px solid var(--am)}
 .exam-wrap{max-width:900px;padding:16px max(4vw,14px) 90px;margin:0 auto}
@@ -217,17 +282,31 @@ body.exam{padding-bottom:70px}body.exam .noexam{display:none!important}
 <div id="splash" role="dialog" aria-label="Úvod"><div class="sp-in"><img src="icons/logo.svg" alt="" class="sp-logo"><div class="sp-name">MCDU škola</div><div class="sp-sub">Předletová příprava A320neo</div><div class="sp-bar"><i></i></div><div class="sp-tap">Klepni pro pokračování</div></div></div>
 <nav class="topbar" id="topbar" hidden><button class="btn" id="bMenu">☰ Menu</button><b id="topTitle"></b><button class="btn" id="bSnd" aria-pressed="true">🔊 Zvuk</button></nav>
 <div id="v-menu" class="view" hidden>
- <div class="mhead"><img src="icons/logo.svg" alt="" class="m-logo"><div><h1>MCDU škola</h1><p class="sub">Cvičná předletová příprava Airbusu A320neo – od studeného letadla po připravenost k pushbacku.</p></div></div>
+ <section class="hero">
+  <svg class="hero-plane" viewBox="0 0 640 170" aria-hidden="true"><defs><linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d3de"/></linearGradient><linearGradient id="ht" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35d5ef"/><stop offset="1" stop-color="#1f5f9a"/></linearGradient></defs>
+   <path d="M70 70 L40 8 L84 8 L150 68 Z" fill="url(#ht)"/><path d="M66 92 L18 84 L30 98 L80 100 Z" fill="#9fb3c6"/>
+   <path d="M44 92 Q44 70 96 68 L500 64 Q566 64 604 82 Q620 90 604 97 Q566 108 500 106 L96 108 Q44 108 44 92 Z" fill="url(#hf)"/>
+   <path d="M560 72 L590 79 L584 84 L556 80 Z" fill="#1c2b3a"/>
+   <g fill="#2a4157"><circle cx="130" cy="80" r="2.6"/><circle cx="146" cy="80" r="2.6"/><circle cx="162" cy="80" r="2.6"/><circle cx="178" cy="80" r="2.6"/><circle cx="194" cy="80" r="2.6"/><circle cx="210" cy="80" r="2.6"/><circle cx="226" cy="80" r="2.6"/><circle cx="242" cy="80" r="2.6"/><circle cx="258" cy="80" r="2.6"/><circle cx="274" cy="80" r="2.6"/><circle cx="290" cy="80" r="2.6"/><circle cx="306" cy="80" r="2.6"/><circle cx="322" cy="80" r="2.6"/><circle cx="338" cy="80" r="2.6"/><circle cx="354" cy="80" r="2.6"/><circle cx="370" cy="80" r="2.6"/><circle cx="386" cy="80" r="2.6"/><circle cx="402" cy="80" r="2.6"/><circle cx="418" cy="80" r="2.6"/><circle cx="434" cy="80" r="2.6"/><circle cx="450" cy="80" r="2.6"/><circle cx="466" cy="80" r="2.6"/><circle cx="482" cy="80" r="2.6"/><circle cx="498" cy="80" r="2.6"/><circle cx="514" cy="80" r="2.6"/><circle cx="530" cy="80" r="2.6"/></g>
+   <path d="M270 100 L350 100 L262 152 L222 152 Z" fill="#b9c6d3"/><rect x="236" y="112" width="78" height="24" rx="11" fill="#e8eef4" stroke="#9fb3c6"/><rect x="236" y="118" width="12" height="12" rx="3" fill="#2a3440"/>
+   <path d="M96 100 L500 98" stroke="url(#ht)" stroke-width="3"/></svg>
+  <div class="hero-in"><img src="icons/logo.svg" alt="" class="m-logo"><div><h1>MCDU škola</h1><p class="sub">Předletová příprava Airbusu A320neo – od studeného letadla až po vzlet. Krok za krokem, s vysvětlením proč.</p>
+   <div class="hero-stats"><div><b id="stBadge">0</b><small>odznaků</small></div><div><b id="stExam">–</b><small>nejlepší přezkoušení</small></div><div><b id="stTko">0</b><small>vzletů</small></div><div><b id="stQuiz">–</b><small>kvíz</small></div></div></div></div>
+ </section>
+ <h2 class="sec">Fáze přípravy</h2>
+ <ol class="journey">
+  <li class="ph"><span class="pn">1</span><div class="pc"><b>🔌 Cold & dark</b><small>Overhead: baterie, vnější zdroj, ADIRS, APU, palivo, vzduch, světla, znamení, testy požáru, ECAM.</small><div class="pa"><button class="btn pri" data-go="ovh-learn">🎓 Výuka (24 kroků)</button><button class="btn" data-go="ovh">Trénink</button></div></div><span class="pst" id="ps-ovh"></span></li>
+  <li class="ph"><span class="pn">2</span><div class="pc"><b>⌨️ Příprava FMS – MCDU</b><small>Náhodný let s OFP a tabletem: INIT A/B, F-PLN, RAD NAV, PERF, FUEL PRED.</small><div class="pa"><button class="btn pri" data-go="mcdu-learn">🎓 Výuka (46 kroků)</button><button class="btn" data-go="mcdu">Trénink</button></div></div><span class="pst" id="ps-mcdu"></span></li>
+  <li class="ph"><span class="pn">3</span><div class="pc"><b>🛫 Pedestal a před startem</b><small>Povolení ATC, BARO, FCU, odpovídač, start motorů, klapky, trim, autobrzdy, T.O CONFIG, TCAS.</small><div class="pa"><button class="btn pri" data-go="ped-learn">🎓 Výuka (29 kroků)</button><button class="btn" data-go="ped">Trénink</button></div></div><span class="pst" id="ps-ped"></span></li>
+  <li class="ph"><span class="pn">4</span><div class="pc"><b>✈️ Pojíždění a vzlet</b><small>Kontrola řízení, pojíždění s limity rychlosti, vstup na dráhu, rozjezd – a výpadek motoru před nebo po V1.</small><div class="pa"><button class="btn pri" data-go="tko">Trénink vzletu</button></div></div><span class="pst" id="ps-tko"></span></li>
+ </ol>
+ <h2 class="sec">Ověř se</h2>
  <div class="cards">
-  <button class="card" data-go="ovh"><span class="ci">🔌</span><b>1 · Cold & dark</b><span>Overhead panel: baterie, vnější zdroj, ADIRS, APU, palivo, vzduch, světla, znamení, ECAM.</span></button>
-  <button class="card" data-go="mcdu"><span class="ci">⌨️</span><b>2 · Příprava FMS (MCDU)</b><span>Náhodný let s OFP a tabletem: INIT A/B, F-PLN, RAD NAV, PERF, FUEL PRED.</span></button>
-  <button class="card" data-go="ovh-learn"><span class="ci">🎓</span><b>Výuka: cold & dark</b><span>24 kroků krok za krokem, s vysvětlením proč.</span></button>
-  <button class="card" data-go="mcdu-learn"><span class="ci">🎓</span><b>Výuka: MCDU</b><span>46 kroků od zapnutí FMGC po přiblížení.</span></button>
-  <button class="card" data-go="ped"><span class="ci">🛫</span><b>3 · Pedestal a před startem</b><span>Povolení ATC, BARO, FCU, odpovídač, start motorů, klapky, trim, autobrzdy, T.O CONFIG, TCAS.</span></button>
-  <button class="card" data-go="ped-learn"><span class="ci">🎓</span><b>Výuka: před startem</b><span>29 kroků od povolení ATC po vstup na dráhu.</span></button>
-  <button class="card exam-card" data-go="exam"><span class="ci">📝</span><b>Přezkoušení</b><span>Celá příprava od cold & dark po vzlet, bez nápověd, se skrytými nástrahami a certifikátem v PDF.</span></button>
+  <button class="card exam-card" data-go="exam"><span class="ci">📝</span><b>Přezkoušení</b><span>Celá příprava od cold & dark po vstup na dráhu, bez nápověd, se skrytými nástrahami a zprávami od ATC (změna dráhy, QNH, squawk). Certifikát v PDF.</span></button>
+  <button class="card quiz-card" data-go="quiz"><span class="ci">💰</span><b>Chcete být pilotem?</b><span>Teoretický kvíz ve stylu Milionáře: 15 otázek, tři žolíky, jistoty na 5. a 10. otázce.</span></button>
  </div>
- <p class="note" style="padding:0 max(4vw,14px)">Cvičná aplikace – zjednodušená logika systémů podle veřejně známých postupů, ne podle FCOM. Not for real world operation.</p>
+ <h2 class="sec">Odznaky</h2><div id="menuBadges" style="padding:0 max(4vw,14px)"></div>
+ <p class="note" style="padding:12px max(4vw,14px)">Cvičná aplikace – zjednodušená logika systémů podle veřejně známých postupů, ne podle FCOM. Not for real world operation.</p>
 </div>
 <div id="v-ovh" class="view" hidden>
  <div class="ovh-head"><h1>Cold & dark – overhead panel</h1>
@@ -245,6 +324,14 @@ body.exam{padding-bottom:70px}body.exam .noexam{display:none!important}
  <div class="ovh-grid"><div class="ecam" id="pedEcam"></div><div class="ovh-panels glare" id="pedGlare"></div>
   <div class="ovh-panels pedp" id="pedMain"></div><aside class="side ovh-chk noexam" id="pedChk"></aside></div>
 </div>
+<div id="v-tko" class="view" hidden>
+ <div class="ovh-head"><h1>Pojíždění a vzlet</h1>
+  <div class="ctl"><label class="chk">Scénář <select id="tkoScn"><option value="rnd">Náhodně (i bez poruchy)</option><option value="none">Bez poruchy</option><option value="pre">Výpadek motoru před V1</option><option value="post">Výpadek motoru po V1</option><option value="fire">Požár motoru po V1</option></select></label>
+  <label class="chk"><input type="checkbox" id="tkoHelp"> Nápověda</label><label class="chk"><input type="checkbox" id="tkoEvt"> Změna dráhy při pojíždění</label>
+  <button class="btn" id="tkoReady">⚡ Připravit letadlo automaticky</button><button class="btn" id="tkoRestart">Začít znovu</button></div></div>
+ <div class="tko-steps" id="tkoSteps"></div><div class="ovh-hint" id="tkoHint" hidden></div><div class="tko-main" id="tkoMain"></div>
+</div>
+<div id="v-quiz" class="view" hidden><div class="quiz-wrap" id="quizBody"></div></div>
 <div id="v-exam" class="view" hidden><div class="exam-wrap" id="examBody"></div></div>
 <div id="v-mcdu" class="view" hidden>
 <header>
@@ -282,6 +369,7 @@ body.exam{padding-bottom:70px}body.exam .noexam{display:none!important}
 </div>
 <div class="exambar" id="examBar" hidden><b>📝 <span id="exT">00:00</span></b><button class="btn" data-exgo="ovh">Overhead</button><button class="btn" data-exgo="mcdu">MCDU</button><button class="btn" data-exgo="ped">Pedestal</button><button class="btn pri" id="bExEnd">✅ Hotovo – vyhodnotit</button></div>
 <div id="cert" hidden></div>
+<div id="atcPop" class="atc-pop" hidden></div>
 <footer class="status" style="padding:0 16px 24px">Cvičná aplikace · letiště a dráhy jsou skutečné, procedury, frekvence a počasí vymyšlené · Not for real world navigation</footer>
 <script src="sound.js"></script>
 <script src="flightgen.js"></script>
@@ -289,6 +377,8 @@ body.exam{padding-bottom:70px}body.exam .noexam{display:none!important}
 <script src="cockpit.js"></script>
 <script src="ped.js"></script>
 <script src="exam.js"></script>
+<script src="tko.js"></script>
+<script src="extras.js"></script>
 <script src="shell.js"></script>
 </body>
 </html>

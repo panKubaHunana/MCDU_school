@@ -141,7 +141,7 @@ function lessonTick(){if(!L.on)return;let g=0;while(L.i<LESSON.length&&!LESSON[L
 function lessonBar(){const b=$('ovhLesson');if(!L.on){b.hidden=true;return}const s=LESSON[L.i];b.hidden=false;
  b.innerHTML=`<div class="lb-top"><span class="lb-n">Výuka cold & dark · krok ${L.i+1}/${LESSON.length}</span><div class="lb-prog"><i style="width:${Math.round(L.i/(LESSON.length-1)*100)}%"></i></div></div><b class="lb-t">${s.t}</b><p class="lb-a">${s.a}</p><p class="lb-d">${s.d}</p>
  <div class="lb-btn"><button class="btn" id="oPrev" ${L.i?'':'disabled'}>◀ Zpět</button><button class="btn ${s.m?'pri':''}" id="oNext">${s.end?'Dokončit':s.m?'Dál ▶':'Přeskočit'}</button><button class="btn" id="oStop">Ukončit výuku</button></div>`;
- $('oPrev').onclick=()=>{L.i=Math.max(0,L.i-1);render()};$('oNext').onclick=()=>{if(s.end)L.on=false;else L.i++;render()};$('oStop').onclick=()=>{L.on=false;render()}}
+ $('oPrev').onclick=()=>{L.i=Math.max(0,L.i-1);render()};$('oNext').onclick=()=>{if(s.end){L.on=false;typeof BADGE!=='undefined'&&BADGE.award('ovh')}else L.i++;render()};$('oStop').onclick=()=>{L.on=false;render()}}
 /* ---------- kontrola ---------- */
 function checks(){return[['BAT 1 + BAT 2 AUTO',O.bat1&&O.bat2],['EXT PWR ON nebo APU GEN',ac()],['CREW OXY SUPPLY ON',O.crewOxy],['ADIRS 1–3 NAV',O.ir.every(x=>x===1)],['ADIRS zarovnané',[0,1,2].every(aligned)],
  ['NAV & LOGO ON',O.navlogo!=='OFF'],['SEAT BELTS ON',O.belts==='ON'],['NO SMOKING AUTO',O.smoke==='AUTO'],['EMER EXIT LT ARM',O.emer==='ARM'],['PROBE/WINDOW HEAT AUTO',O.probe==='AUTO'],

@@ -18,10 +18,10 @@ const O=()=>OVH.O,F=()=>MCDU.F,S=()=>MCDU.S;
 const run=i=>P.eng[i].st==='run';
 const pwr=()=>OVH.ac();
 /* ---------- odletové povolení (vymyšlené, ale stálé pro daný let) ---------- */
-function clr(){const f=F(),r=rngOf((f.seed^0x2c1b3c6d)>>>0),opts=[4000,5000,6000,7000,8000];let alt=opts[Math.floor(r()*opts.length)];
+function clr(){const f=MCDU.TD(),r=rngOf((f.seed^0x2c1b3c6d)>>>0),opts=[4000,5000,6000,7000,8000];let alt=opts[Math.floor(r()*opts.length)];
  const el=f.A&&f.A.el||0;while(alt<el+3000)alt+=1000;
  let sq='';sq+=1+Math.floor(r()*6);for(let k=0;k<3;k++)sq+=Math.floor(r()*8);
- const fl=alt>f.taDep;return{alt,altS:fl?'FL'+pad3(alt/100):alt+' ft',altEn:fl?'flight level '+pad3(alt/100):alt+' feet',sq,qnh:f.wd.qnh}}
+ if(f.sq)sq=f.sq;const fl=alt>f.taDep;return{alt,altS:fl?'FL'+pad3(alt/100):alt+' ft',altEn:fl?'flight level '+pad3(alt/100):alt+' feet',sq,qnh:f.qnhDep||f.wd.qnh,rwy:f.rwyDep,sid:f.sid}}
 /* ---------- simulace motorů ---------- */
 function bleedOK(i){const o=O();return (o.apuAvail&&o.apuBleed)||(run(1-i)&&o.xbleed==='OPEN'&&(i===0?o.bleed2:o.bleed1))}
 let lastT=performance.now(),bothPrev=null,hintMsg='',hintT=0;
@@ -63,6 +63,7 @@ function setMaster(i,on){if(on&&!P.master[i]){const o=O();
   if(P.log.order.indexOf(i)<0)P.log.order.push(i);
   if(P.log.beaconOK===null)P.log.beaconOK=o.beacon==='ON';
   if(P.log.ignOK===null)P.log.ignOK=P.mode==='IGN';
+  if(P.log.parkOK==null)P.log.parkOK=P.park;
   if(P.log.adirsOK===null)P.log.adirsOK=[0,1,2].every(OVH.aligned);
   if(!OVH.dc())hint('Bez proudu se motor nespustí.');
   else if(P.mode!=='IGN')hint('ENG MODE je '+P.mode+' – motor se nespustí. Nejdřív IGN/START.');
@@ -146,10 +147,10 @@ function ecam(){if(!pwr())return `<div class="dsp off">${OVH.dc()?'<span>ECAM be
   <div>AUTO BRK <b class="${P.abrk?'g':'w'}">${P.abrk||'—'}</b></div><div>SPLRS <b class="${P.spoil==='ARM'?'g':'w'}">${P.spoil}</b></div>
   <div>HYD G/Y <b class="${run(0)||run(1)?'g':'a'}">${run(0)||run(1)?'3000':'LO PR'}</b></div><div>TRIM <b class="g">${trimS(P.trim10)}</b></div></div>`;
  return up+`<div class="dsp sd">${sd}<div class="sdk">${['ENG','WHEEL'].map(k=>`<button data-psd="${k}" aria-pressed="${P.sd===k}">${k}</button>`).join('')}</div></div>`}
-function clrCard(){const f=F(),c=clr();return `<b>🗼 ATC – odletové povolení</b><p class="atc">„${f.fltNo}, cleared to ${f.to} via ${f.sid} departure, runway ${f.rwyDep}, climb ${c.altEn}, squawk ${c.sq.split('').join(' ')}. QNH ${c.qnh}.“</p>
- <p class="note">Česky: cíl ${f.to}, odlet ${f.sid} z dráhy ${f.rwyDep}, stoupej na <b>${c.altS}</b> (→ FCU ALT), kód odpovídače <b>${c.sq}</b> (→ ATC panel), tlak <b>QNH ${c.qnh}</b> (→ BARO na obou stranách + ISIS). Let ${f.fltNo} ${f.from} → ${f.to}.</p>`}
+function clrCard(){const f=MCDU.TD(),c=clr(),f0=F(),log=(P.atcLog||[]),sq0=(f.sq0||c.sq).split('').join(' ');return `<b>🗼 ATC – odletové povolení</b><p class="atc">„${f.fltNo}, cleared to ${f.to} via ${f0.sid} departure, runway ${f0.rwyDep}, climb ${c.altEn}, squawk ${sq0}. QNH ${f0.wd.qnh}.“</p>
+ ${log.map(x=>`<p class="atc chg">⚠️ „${x.en}“<br><small>${x.cz}</small></p>`).join('')}<p class="note">Česky (platí teď): cíl ${f.to}, odlet ${f.sid} z dráhy ${f.rwyDep}, stoupej na <b>${c.altS}</b> (→ FCU ALT), kód odpovídače <b>${c.sq}</b> (→ ATC panel), tlak <b>QNH ${c.qnh}</b> (→ BARO na obou stranách + ISIS). Let ${f.fltNo} ${f.from} → ${f.to}.</p>`}
 /* ---------- kontrola (cílový stav: na dráze, připraven ke vzletu) ---------- */
-function checks(){const f=F(),o=O(),c=clr(),q=f.wd.qnh,t=MCDU.thsNum();
+function checks(){const f=F(),o=O(),c=clr(),q=c.qnh,t=MCDU.thsNum();
  return[['EFIS CPT BARO = QNH '+q,P.baro[0]===q&&!P.std[0],1],['EFIS F/O BARO = QNH '+q,P.baro[1]===q&&!P.std[1],1],['ISIS BARO = QNH '+q,P.baro[2]===q&&!P.std[2]],
  ['FD 1 + FD 2 ON',P.fd[0]&&P.fd[1]],['FCU ALT = '+c.altS+' (povolení)',P.alt===c.alt,1],['XPDR kód '+c.sq,P.code===c.sq],['XPDR AUTO/ON + ALT RPTG ON',P.xpdr!=='STBY'&&P.altRpt],
  ['ENG 1 + ENG 2 běží',run(0)&&run(1),1],['ENG MODE zpět NORM',P.mode==='NORM'],['APU BLEED OFF po startu motorů',!o.apuBleed&&run(0)&&run(1)],
@@ -160,7 +161,7 @@ function checks(){const f=F(),o=O(),c=clr(),q=f.wd.qnh,t=MCDU.thsNum();
  ['Světla: STROBE ON · LAND ON · NOSE T.O · RWY TURN OFF ON',o.strobe==='ON'&&o.landL==='ON'&&o.landR==='ON'&&o.nose==='T.O'&&o.rwyto==='ON']]}
 function chk(){const c=checks(),ok=c.filter(x=>x[1]).length;$('pedChk').innerHTML=`<h3>Kontrola – připraven ke vzletu <span class="${ok===c.length?'ok':'mid'}">${ok}/${c.length}</span></h3><ul class="cl">${c.map(x=>`<li class="${x[1]?'ok':'bad'}">${x[1]?'✓':'✗'} ${x[0]}</li>`).join('')}</ul>`}
 /* ---------- výuka ---------- */
-function lesson(){const f=F(),c=clr(),q=f.wd.qnh,t=MCDU.thsNum(),tS=t!=null?trimS(Math.round(t*10)):'UP 0.5';return[
+function lesson(){const f=F(),c=clr(),q=c.qnh,t=MCDU.thsNum(),tS=t!=null?trimS(Math.round(t*10)):'UP 0.5';return[
  {t:'Před startem motorů',m:1,d:'Overhead je připravený (APU běží, ADIRS zarovnané) a MCDU vyplněné. Teď nastavíš přístroje podle povolení od ATC, nahodíš motory a připravíš letadlo ke vzletu.',a:'Přečti si nahoře <b>odletové povolení</b> a zmáčkni <b>Dál</b>.',h:['#pedClr']},
  {t:'Tlak – kapitán',h:['[data-rep=baro0]','[data-bw="0"]'],d:`Výškoměr musí ukazovat výšku nad mořem podle místního tlaku QNH. Kdyby zůstal na 1013, ukazoval by na zemi špatně (o 27 ft na každý hPa).`,a:`Nastav <b>BARO</b> na EFIS CPT na <code>${q}</code> šipkami (podržením jde rychleji).`,c:()=>P.baro[0]===q&&!P.std[0]},
  {t:'Tlak – druhý pilot',h:['[data-rep=baro1]','[data-bw="1"]'],d:'Častá chyba: tlak nastavený jen na jedné straně. Oba piloti musí mít stejné QNH – při kontrole se porovnávají výšky.',a:`Nastav <b>BARO</b> na EFIS F/O na <code>${q}</code>.`,c:()=>P.baro[1]===q&&!P.std[1]},
@@ -194,7 +195,7 @@ function lessonTick(){if(!L.on)return;const st=lesson();let g=0;while(L.i<st.len
 function lessonBar(){const b=$('pedLesson');if(!L.on){b.hidden=true;return}const st=lesson(),s=st[L.i];b.hidden=false;
  const h=`<div class="lb-top"><span class="lb-n">Výuka před startem · krok ${L.i+1}/${st.length}</span><div class="lb-prog"><i style="width:${Math.round(L.i/(st.length-1)*100)}%"></i></div></div><b class="lb-t">${s.t}</b><p class="lb-a">${s.a}</p><p class="lb-d">${s.d}</p>
  <div class="lb-btn"><button class="btn" id="pPrev" ${L.i?'':'disabled'}>◀ Zpět</button><button class="btn ${s.m?'pri':''}" id="pNext">${s.end?'Dokončit':s.m?'Dál ▶':'Přeskočit'}</button><button class="btn" id="pStop">Ukončit výuku</button></div>`;
- if(b._h!==h){b.innerHTML=h;b._h=h;$('pPrev').onclick=()=>{L.i=Math.max(0,L.i-1);render();save()};$('pNext').onclick=()=>{if(s.end)L.on=false;else L.i++;render();save()};$('pStop').onclick=()=>{L.on=false;render();save()}}}
+ if(b._h!==h){b.innerHTML=h;b._h=h;$('pPrev').onclick=()=>{L.i=Math.max(0,L.i-1);render();save()};$('pNext').onclick=()=>{if(s.end){L.on=false;typeof BADGE!=='undefined'&&BADGE.award('ped')}else L.i++;render();save()};$('pStop').onclick=()=>{L.on=false;render();save()}}}
 const setH=(el,h)=>{if(el&&el._h!==h){el.innerHTML=h;el._h=h}};
 function render(){const v=$('v-ped');if(!v)return;lessonTick();
  setH($('pedClr'),clrCard());setH($('pedEcam'),ecam());setH($('pedGlare'),glare());setH($('pedMain'),pedestal());
@@ -206,9 +207,13 @@ function bind(){const v=$('v-ped');
  v.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-rep]');if(!b)return;e.preventDefault();SND.unlock();repStart(b)});
  ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,repStop));
  v.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.rep){if(e.detail===0)rep(b.dataset.rep,+b.dataset.d);return}
-  if(b.closest('.ovhmini')&&OVH.handle(b))return render();
-  const p=b.closest('[data-ps]');if(p&&b.dataset.v!=null){SND.click();PS[p.dataset.ps][3](b.dataset.v);render();save();return}
+  if(b.dataset.rep){if(e.detail===0)rep(b.dataset.rep,+b.dataset.d);return}handle(b)});
+ v.addEventListener('change',e=>{if(e.target.id==='pedFast'){OVH.O.fast=e.target.checked;OVH.save()}});
+ $('pedLearn').onclick=()=>{startLesson()};
+ $('pedReset').onclick=()=>{reset(null,true);if(!MCDU.perfReady())MCDU.autofill();render()}}
+function handle(b){
+  if(b.closest('.ovhmini')&&OVH.handle(b)){render();return true}
+  const p=b.closest('[data-ps]');if(p&&b.dataset.v!=null){SND.click();PS[p.dataset.ps][3](b.dataset.v);render();save();return true}
   if(b.closest('[data-altstep]')){SND.click();P.altStep=+b.dataset.v;render();save();return}
   if(b.dataset.std!=null){SND.click();const i=+b.dataset.std;P.std[i]=!P.std[i];render();save();return}
   if(b.dataset.fd!=null){SND.click();P.fd[+b.dataset.fd]=!P.fd[+b.dataset.fd];render();save();return}
@@ -216,14 +221,19 @@ function bind(){const v=$('v-ped');
   if(b.dataset.abrk){SND.click();P.abrk=P.abrk===b.dataset.abrk?null:b.dataset.abrk;render();save();return}
   if(b.dataset.key){SND.key();if(!pwr())return;const k=b.dataset.key;if(k==='CLR')P.codeIn='';else{P.codeIn+=k;if(P.codeIn.length===4){P.code=P.codeIn;P.codeIn=''}}render();save();return}
   if(b.dataset.ident!=null){SND.key();return}
-  if(b.dataset.toc!=null){SND.click();toTest();return}
+  if(b.dataset.toc!=null){SND.click();toTest();return true}
   if(b.dataset.psd){SND.key();P.sd=b.dataset.psd;render();save();return}
-  if(b.dataset.mw!=null){SND.click();SND.bellStop();P.mw=P.mc=false;render();save();return}});
- v.addEventListener('change',e=>{if(e.target.id==='pedFast'){OVH.O.fast=e.target.checked;OVH.save()}});
- $('pedLearn').onclick=()=>{startLesson()};
- $('pedReset').onclick=()=>{reset(null,true);if(!MCDU.perfReady())MCDU.autofill();render()}}
+  if(b.dataset.mw!=null){SND.click();SND.bellStop();P.mw=P.mc=false;render();save();return}return false}
 function reset(fn,ovhReady){P=blank();bothPrev=null;L.on=false;if(ovhReady)OVH.reset(null,true);if(fn)fn(P);save();render()}
 function startLesson(){reset(null,true);let pre=false;if(!MCDU.perfReady()){MCDU.autofill();pre=true}L={on:true,i:0};save();render();
  if(pre){hintMsg='MCDU jsem předvyplnil podle OFP, ať můžeš rovnou trénovat přípravu před startem.';hintT=Date.now();render()}window.scrollTo({top:0,behavior:'smooth'})}
-return{init(){bind();render()},render,checks,run,eng:i=>P.eng[i],get P(){return P},save,reset,startLesson,clr,toValid,trimS};
+function atc(k,en,cz){P.atcLog=(P.atcLog||[]).concat([{k,en,cz,ack:false}]);save();SND.chime(2);showAtc();render()}
+function showAtc(){const d=$('atcPop'),m=(P.atcLog||[]).filter(x=>!x.ack);if(!m.length){d.hidden=true;return}
+ d.innerHTML=`<div class="atc-box"><div class="atc-h">🗼 ATC volá ${MCDU.F.fltNo}</div>${m.map(x=>`<p class="atc">„${x.en}“</p><p>${x.cz}</p>`).join('')}<button class="btn pri" id="atcOk">WILCO – rozumím</button></div>`;d.hidden=false;
+ $('atcOk').onclick=()=>{SND.click();P.atcLog.forEach(x=>x.ack=true);save();d.hidden=true;render()}}
+function quickReady(){const f=F();OVH.reset(O=>{O.apuBleed=false;O.apuMaster=false;O.apuAvail=false;O.apuN=0;O.apuFlap=0;O.beacon='ON';O.eai1=O.eai2=!!f.icing},true);
+ if(!MCDU.perfReady())MCDU.autofill();const c=clr(),t=MCDU.thsNum();P=blank();bothPrev=null;L.on=false;
+ Object.assign(P,{baro:[c.qnh,c.qnh,c.qnh],nd:['ARC','ARC'],alt:c.alt,code:c.sq,xpdr:'AUTO',mode:'NORM',master:[true,true],spoil:'ARM',flaps:f.flaps,flapAct:f.flaps,trim10:Math.round((t||0.5)*10),abrk:'MAX',park:true});
+ P.eng=[0,1].map(()=>({n2:68.5,n1:19.5,egt:420,ff:280,st:'run'}));P.log={order:[1,0],beaconOK:true,ignOK:true,adirsOK:true,parkOK:true};save();render();OVH.render()}
+return{init(){bind();render();showAtc()},handle,ps,quickReady,atc,showAtc,render,checks,run,eng:i=>P.eng[i],get P(){return P},save,reset,startLesson,clr,toValid,trimS};
 })();

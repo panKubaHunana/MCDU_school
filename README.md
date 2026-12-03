@@ -6,6 +6,10 @@ Cvičné MCDU Airbusu A320 v prohlížeči – pro trénink přípravy letu v MS
 - **🔌 Cold & dark (overhead):** baterie, EXT PWR, ADIRS, APU, palivo, vzduch, světla, znamení, testy požáru, ECAM – s 24krokovou výukou.
 - **🛫 Pedestal a před startem:** odletové povolení ATC, EFIS BARO (CPT, F/O, ISIS), FCU ALT, odpovídač a TCAS, start motorů (N2, EGT, N1, FF), klapky s hydraulikou, trim, spoilery, autobrzdy, test T.O CONFIG, T.O MEMO – s 29krokovou výukou.
 - **📝 Přezkoušení:** celá příprava od cold & dark po vstup na dráhu, bez nápověd, se 4–6 skrytými nástrahami; prospěch od 85 % bez kritické chyby; historie a certifikát k uložení jako PDF.
+- **✈️ Pojíždění a vzlet:** kontrola řízení se sidestickem a pedály (ECAM F/CTL), pojíždění po schématu letiště s limity 30/10 kt a kontrolou brzd, holding point a vstup na dráhu, rozjezd s PFD a callouty (100 kt, V1, Rotate). Scénáře: bez poruchy, výpadek motoru před V1 (RTO s autobrzdou), výpadek nebo požár po V1 (osa dráhy pedály, rotace, GEAR UP, ECAM akce od 400 ft, AGENT po 10 s). Volitelně změna dráhy během pojíždění.
+- **📻 Zprávy od ATC:** změna dráhy na poslední chvíli (nový F-PLN DEP, V-rychlosti a FLEX z tabulky OFP; MCDU po změně dráhy smaže V-rychlosti a hlásí CHECK TAKE OFF DATA), nové QNH, nový squawk.
+- **💰 Chcete být pilotem?** – teoretický kvíz ve stylu Milionáře (15 otázek, 50:50, Kapitán, Telefon dispečerovi).
+- **🏅 Odznaky** za dokončené výuky, vzlety, přezkoušení a kvíz; nové menu podle fází přípravy.
 - Úvodní obrazovka, menu a syntetizované zvuky (klávesy, chime, APU, motory, zvonek).
 - **3 úrovně obtížnosti:** Začátečník (krátké lety, suchá dráha, slabý vítr, nápověda s hodnotami), Pokročilý (běžné lety, mokré dráhy), Expert (dlouhé lety, mokro a námraza, extra palivo, bez nápovědy, bez INIT REQUEST, kontrola až po vyhodnocení).
 - **🎓 Výuka krok za krokem** – 46 kroků od zapnutí FMGC po přiblížení; zvýrazní tlačítko, vysvětlí proč a kde je hodnota v OFP, sama pozná splnění kroku.
