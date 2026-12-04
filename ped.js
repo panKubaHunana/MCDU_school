@@ -91,7 +91,8 @@ function toTest(){if(!pwr()){hint('Bez proudu ECAM nefunguje.');return}const s=S
  else{P.toOK=true;P.toMsg=null;P.mw=P.mc=false;SND.chime(1)}render();save()}
 /* ---------- render ---------- */
 const lamp=l=>l?`<span class="lp ${l[1]}">${l[0]}</span>`:'<span class="lp"></span>';
-const ps=id=>{const p=PS[id],v=p[2]();return `<div class="sel" data-ps="${id}"><span class="pbl">${p[0]}</span><div class="sw">${p[1].map(([o,t])=>`<button data-v="${o}" aria-pressed="${v===o}">${t}</button>`).join('')}</div></div>`};
+const ROT={nd0:1,nd1:1,rng0:1,rng1:1,mode:1};
+const ps=id=>{const p=PS[id],v=p[2](),n=p[1].length,k=Math.max(0,p[1].findIndex(([o])=>o===v)),r=ROT[id];return `<div class="sel${r?' rot':''}${id==='flaps'||id==='spoil'?' lever':''}" data-ps="${id}"><span class="pbl">${p[0]}</span><div class="swr">${r?`<span class="rk" style="--a:${n>1?Math.round(-50+100*k/(n-1)):0}deg" aria-hidden="true"></span>`:''}<div class="sw">${p[1].map(([o,t])=>`<button data-v="${o}" aria-pressed="${v===o}">${t}</button>`).join('')}</div></div></div>`};
 const pbx=(attr,lab,on,top,bot)=>`<button class="pb" ${attr} aria-pressed="${on}"><span class="pbw">${lamp(top)}${lamp(bot)}</span><span class="pbl">${lab}</span></button>`;
 const trimS=t=>t===0?'0.0':(t>0?'UP ':'DN ')+(Math.abs(t)/10).toFixed(1);
 const arrows=(kind,a,b)=>`<button class="kb" data-rep="${kind}" data-d="-1" aria-label="ubrat">${a||'◀'}</button>`+(b===undefined?'':b)+`<button class="kb" data-rep="${kind}" data-d="1" aria-label="přidat">▶</button>`;
@@ -107,21 +108,28 @@ function fcu(){const p=pwr(),c=clr();return `<section class="opn fcu"><h3>FCU</h
  <div class="fw"><span class="pbl">AP1 · AP2 · A/THR</span><span class="note small">na zemi vypnuté</span></div></div></section>`}
 function isis(){const p=OVH.dc();return `<section class="opn isis"><h3>ISIS (záložní)</h3><div class="baro"><span class="pbl">BARO (hPa)</span><span class="win" data-bw="2">${p?(P.std[2]?'STD':P.baro[2]):''}</span>
  <div class="knob">${arrows('baro2',null,`<button class="kb wide" data-std="2">BARO ${P.std[2]?'→ QNH':'→ STD'}</button>`)}</div></div></section>`}
-function warn(){return `<section class="opn mwc"><h3>MASTER</h3><div class="orow"><button class="mwb ${P.mw&&pwr()?'r':''}" data-mw>MASTER<br>WARN</button><button class="mwb ${P.mc&&pwr()?'a':''}" data-mw>MASTER<br>CAUT</button></div></section>`}
-function glare(){return efis(0)+fcu()+efis(1)+warn()+isis()}
+function warn(i){return `<section class="opn mwc a-mw${i}"><h3>${i?'F/O':'CPT'}</h3><div class="mwcol"><button class="mwb ${P.mw&&pwr()?'r':''}" data-mw>MASTER<br>WARN</button><button class="mwb ${P.mc&&pwr()?'a':''}" data-mw>MASTER<br>CAUT</button></div></section>`}
+function glare(){return warn(0)+efis(0)+fcu()+efis(1)+warn(1)}
+// hlavní přístrojová deska – střed: ISIS vlevo, E/WD nad SD, vpravo AUTO BRK a podvozek (jako v A320neo)
+function abrk(){const p=pwr();return `<section class="opn abrk"><h3>AUTO BRK</h3><div class="orow nw">${['LO','MED','MAX'].map(a=>pbx(`data-abrk="${a}"`,a,P.abrk===a,null,P.abrk===a&&p?['ON','b']:null)).join('')}</div>
+ <div class="gear" aria-hidden="true"><span class="pbl">L/G</span><div class="glev"><i></i></div><span class="pbl">DOWN</span></div></section>`}
+function mip(){return `${isis()}<div class="ecamcol">${ecam()}</div>${abrk()}`}
 function pedestal(){const p=pwr(),code=P.codeIn?P.codeIn.padEnd(4,'_'):P.code;
- return `<section class="opn"><h3>ENG</h3><div class="orow">${ps('master1')}${ps('mode')}${ps('master2')}</div>
-  <div class="orow"><div class="fw"><span class="pbl">THRUST LEVERS</span><span class="win sm">IDLE</span></div></div></section>
- <section class="opn"><h3>SPEED BRAKE · FLAPS</h3><div class="orow">${ps('spoil')}${ps('flaps')}</div></section>
- <section class="opn"><h3>PITCH TRIM</h3><div class="orow"><div class="fw"><span class="pbl">THS</span><span class="win" data-trimw>${trimS(P.trim10)}</span>
+ return `<section class="opn a-ecp"><h3>ECAM CONTROL PANEL</h3><div class="orow"><button class="tst toc" data-toc>T.O<br>CONFIG<small>test</small></button>
+  ${['ENG','WHEEL'].map(k=>`<button class="kb wide" data-psd="${k}" aria-pressed="${P.sd===k}">${k}</button>`).join('')}</div></section>
+ <section class="opn a-spd"><h3>SPEED BRAKE</h3><div class="orow">${ps('spoil')}</div></section>
+ <section class="opn a-thr"><h3>THRUST · PITCH TRIM</h3><div class="thr"><div class="tl" aria-hidden="true"><i></i><i></i></div>
+  <div class="tlg"><span>TOGA</span><span>FLX MCT</span><span>CL</span><span>0</span><span>REV</span></div></div>
+  <div class="orow"><div class="fw"><span class="pbl">THRUST LEVERS</span><span class="win sm">IDLE</span></div>
+  <div class="fw"><span class="pbl">THS</span><span class="win" data-trimw>${trimS(P.trim10)}</span>
   <div class="knob"><button class="kb wide" data-rep="trim" data-d="-1">▲ NOSE DN</button><button class="kb wide" data-rep="trim" data-d="1">▼ NOSE UP</button></div></div></div></section>
- <section class="opn"><h3>PARKING BRAKE · AUTO BRK</h3><div class="orow">${ps('park')}${['LO','MED','MAX'].map(a=>pbx(`data-abrk="${a}"`,a,P.abrk===a,null,P.abrk===a&&p?['ON','b']:null)).join('')}</div></section>
- <section class="opn"><h3>ATC / TCAS</h3><div class="orow"><div class="fw"><span class="pbl">KÓD</span><span class="win" id="xpdrWin">${p?code:''}</span>
+ <section class="opn a-flp"><h3>FLAPS</h3><div class="orow">${ps('flaps')}</div></section>
+ <section class="opn a-eng"><h3>ENG</h3><div class="orow nw">${ps('master1')}${ps('mode')}${ps('master2')}</div></section>
+ <section class="opn a-atc"><h3>ATC / TCAS</h3><div class="orow"><div class="fw"><span class="pbl">KÓD</span><span class="win" id="xpdrWin">${p?code:''}</span>
   <div class="kp">${[1,2,3,4,5,6,7,0].map(n=>`<button class="kb" data-key="${n}">${n}</button>`).join('')}<button class="kb" data-key="CLR">CLR</button><button class="kb" data-ident>IDENT</button></div></div>
   ${ps('xpdr')}${ps('altRpt')}${ps('tcas')}</div></section>
- <section class="opn"><h3>ECAM CONTROL</h3><div class="orow"><button class="tst toc" data-toc>T.O CONFIG<small>test</small></button>
-  ${['ENG','WHEEL'].map(k=>`<button class="kb wide" data-psd="${k}" aria-pressed="${P.sd===k}">${k}</button>`).join('')}</div></section>
- <section class="opn ovhmini"><h3>OVERHEAD – vybrané</h3><div class="orow">${OVH.pb('apuMaster')}${OVH.pb('apuBleed')}${OVH.pb('eai1')}${OVH.pb('eai2')}</div>
+ <section class="opn a-park"><h3>PARKING BRK</h3><div class="orow">${ps('park')}</div></section>
+ <section class="opn ovhmini"><h3>OVERHEAD – vybrané (zkratka)</h3><div class="orow">${OVH.pb('apuMaster')}${OVH.pb('apuBleed')}${OVH.pb('eai1')}${OVH.pb('eai2')}</div>
   <div class="orow">${['beacon','strobe','landL','landR','nose','rwyto'].map(OVH.sel).join('')}</div></section>`}
 function memo(){const s=S(),f=F(),o=O(),out=[];
  if(run(0)&&run(1)){const it=(ok,a,b)=>out.push(ok?[a+' '+b,'g']:[a+' '+'.'.repeat(Math.max(2,13-a.length))+' '+b,'c']);
@@ -198,7 +206,7 @@ function lessonBar(){const b=$('pedLesson');if(!L.on){b.hidden=true;return}const
  if(b._h!==h){b.innerHTML=h;b._h=h;$('pPrev').onclick=()=>{L.i=Math.max(0,L.i-1);render();save()};$('pNext').onclick=()=>{if(s.end){L.on=false;typeof BADGE!=='undefined'&&BADGE.award('ped')}else L.i++;render();save()};$('pStop').onclick=()=>{L.on=false;render();save()}}}
 const setH=(el,h)=>{if(el&&el._h!==h){el.innerHTML=h;el._h=h}};
 function render(){const v=$('v-ped');if(!v)return;lessonTick();
- setH($('pedClr'),clrCard());setH($('pedEcam'),ecam());setH($('pedGlare'),glare());setH($('pedMain'),pedestal());
+ setH($('pedClr'),clrCard());setH($('pedEcam'),mip());setH($('pedGlare'),glare());setH($('pedMain'),pedestal());
  const hb=$('pedHint');hb.textContent=Date.now()-hintT<5000?hintMsg:'';hb.hidden=!hb.textContent;
  v.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));lessonBar();
  if(L.on)for(const h of lesson()[L.i].h||[])v.querySelectorAll(h).forEach(e=>e.classList.add('hl'));
