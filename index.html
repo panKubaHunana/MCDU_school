@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#3f4b59">
 <meta name="description" content="Cvičné MCDU A320 s náhodně generovanými lety, OFP a tabletem.">
 <link rel="manifest" href="manifest.webmanifest">
+<script>window.APP_VER="8 · 4. 12. 2026"</script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -162,6 +163,7 @@ code{font-family:"B612 Mono",monospace;background:light-dark(#eef2f6,#0b1015);pa
 .ovh-chk{padding:14px 16px}.cl{list-style:none;padding:0;margin:0;font-size:14px;display:grid;gap:4px}
 #v-ovh,#v-ovh *{touch-action:manipulation}
 .view[hidden]{display:none!important}
+.ver{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:16px}
 /* ---- pedestal ---- */
 .clr-card{margin:10px max(4vw,14px);padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);max-width:900px}
 .clr-card .atc{font:15px/1.45 "B612 Mono",monospace;margin:6px 0}
@@ -306,6 +308,7 @@ body.exam{padding-bottom:70px}body.exam .noexam{display:none!important}
   <button class="card quiz-card" data-go="quiz"><span class="ci">💰</span><b>Chcete být pilotem?</b><span>Teoretický kvíz ve stylu Milionáře: 15 otázek, tři žolíky, jistoty na 5. a 10. otázce.</span></button>
  </div>
  <h2 class="sec">Odznaky</h2><div id="menuBadges" style="padding:0 max(4vw,14px)"></div>
+ <div class="ver" style="padding:0 max(4vw,14px)"><span id="appVer"></span> <button class="btn" id="bUpd">🔄 Aktualizovat aplikaci</button></div>
  <p class="note" style="padding:12px max(4vw,14px)">Cvičná aplikace – zjednodušená logika systémů podle veřejně známých postupů, ne podle FCOM. Not for real world operation.</p>
 </div>
 <div id="v-ovh" class="view" hidden>
@@ -371,14 +374,14 @@ body.exam{padding-bottom:70px}body.exam .noexam{display:none!important}
 <div id="cert" hidden></div>
 <div id="atcPop" class="atc-pop" hidden></div>
 <footer class="status" style="padding:0 16px 24px">Cvičná aplikace · letiště a dráhy jsou skutečné, procedury, frekvence a počasí vymyšlené · Not for real world navigation</footer>
-<script src="sound.js"></script>
-<script src="flightgen.js"></script>
-<script src="app.js"></script>
-<script src="cockpit.js"></script>
-<script src="ped.js"></script>
-<script src="exam.js"></script>
-<script src="tko.js"></script>
-<script src="extras.js"></script>
-<script src="shell.js"></script>
+<script src="sound.js?v=8"></script>
+<script src="flightgen.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script src="cockpit.js?v=8"></script>
+<script src="ped.js?v=8"></script>
+<script src="exam.js?v=8"></script>
+<script src="tko.js?v=8"></script>
+<script src="extras.js?v=8"></script>
+<script src="shell.js?v=8"></script>
 </body>
 </html>

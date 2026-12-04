@@ -25,5 +25,8 @@ OVH.init();PED.init();EXAM.init();TKO.init();
 const sp=$('splash');let seen=false;try{seen=sessionStorage.getItem('mcdu-splash')==='1'}catch(e){}
 const close=()=>{if(sp.classList.contains('out'))return;sp.classList.add('out');try{sessionStorage.setItem('mcdu-splash','1')}catch(e){}setTimeout(()=>sp.remove(),600)};
 if(seen)sp.remove();else{sp.onclick=()=>{SND.unlock();SND.chime(1);close()};setTimeout(close,2600)}
+$('appVer').textContent='Verze '+(window.APP_VER||'?');
+$('bUpd').onclick=async()=>{SND.click();$('bUpd').textContent='Aktualizuji…';try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+ location.replace(location.pathname+'?r='+Date.now()+'#menu')};
 show(location.hash.slice(1)||'menu');
 }

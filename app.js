@@ -508,5 +508,7 @@ window.MCDU={get F(){return F},TD,runwayChange,chg(o){F.chg=Object.assign(F.chg|
  setEng(on){if(S.eng===!!on)return;S.eng=!!on;if(!S.eng)S.air=false;if(S.page==='INITB'&&S.eng)S.page='FUEL';if(S.page==='FUEL'&&!S.eng)S.page='INITB';draw()},
  perfReady:()=>S.v1!=null&&S.vr!=null&&S.v2!=null&&S.flaps!=null&&S.ths!=null&&S.from===F.from,
  thsNum:()=>S.ths?(S.ths.startsWith('UP')?1:-1)*parseFloat(S.ths.slice(2)):null};
-if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{const had=!!navigator.serviceWorker.controller;let rl=false;
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{})}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}})}catch(e){}}
 }
