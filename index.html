@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#3f4b59">
 <meta name="description" content="Cvičné MCDU A320 s náhodně generovanými lety, OFP a tabletem.">
 <link rel="manifest" href="manifest.webmanifest">
-<script>window.APP_VER="8 · 4. 12. 2026"</script>
+<script>window.APP_VER="9 · 4. 12. 2026"</script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -278,6 +278,131 @@ body.exam{padding-bottom:70px}body.exam .noexam{display:none!important}
 @media print{@page{size:A4;margin:12mm}body.certon>*:not(#cert){display:none!important}body.certon #cert{position:static;background:#fff;padding:0;overflow:visible}
  .cert-btn,.cert-help{display:none!important}.cert-page{width:auto;border-radius:0;padding:0}.cert-name{border-bottom-color:#1d4f73}}
 
+/* ===== Vzhled kokpitu A320neo (v9) – vlastní CSS kresba, bez převzaté grafiky =====
+   Panely: šedomodrá barva Airbusu, šroubky v rozích, bílé gravírované nadpisy s linkami.
+   Tlačítka: čtvercová podsvícená (FAULT jantar / ON modrá / AVAIL zelená / OFF bílá), páčkové a otočné přepínače. */
+:root{--ab-p1:#6b7e94;--ab-p2:#58697d;--ab-edge:#3a4757;--ab-txt:#f4f7fa;--ab-pb:#25292e;--ab-pb2:#33383e;--ab-rim:#a9b3bd;--ab-screw:radial-gradient(circle,#c9d0d6 0 1.6px,#5d6a78 2.2px,transparent 2.8px)}
+.ovh-panels{background:linear-gradient(180deg,#4f5f72,#435263);border:6px solid #1d232b;border-radius:10px;padding:10px;gap:8px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.glare{background:linear-gradient(180deg,#56677b,#475668)}.pedp{background:linear-gradient(180deg,#4f5f72,#435263)}
+.opn{border:1px solid var(--ab-edge);border-radius:3px;padding:14px 10px 12px;background:var(--ab-screw) 5px 5px/9px 9px no-repeat,var(--ab-screw) calc(100% - 5px) 5px/9px 9px no-repeat,var(--ab-screw) 5px calc(100% - 5px)/9px 9px no-repeat,var(--ab-screw) calc(100% - 5px) calc(100% - 5px)/9px 9px no-repeat,linear-gradient(180deg,var(--ab-p1),var(--ab-p2));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.25)}
+.opn h3{display:flex;align-items:center;gap:8px;font:700 11px "B612",sans-serif;letter-spacing:.12em;color:var(--ab-txt);margin:0 0 10px}
+.opn h3::before,.opn h3::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.7);min-width:10px}
+.opn.blank{min-height:60px}
+.pbl,.gl{color:var(--ab-txt);font:700 9.5px/1.15 "B612",sans-serif;letter-spacing:.03em;text-align:center}
+.gl{display:block;margin-bottom:4px;opacity:.95}
+.grp{display:grid;justify-items:center;padding:0 4px;border-top:1px solid rgba(255,255,255,.55);padding-top:4px}
+.opn .orow.nw{flex-wrap:nowrap}.opn .orow+.orow{margin-top:8px}
+/* podsvícené tlačítko Airbus */
+.pb{width:60px}
+.pbw{width:50px;height:50px;border-radius:3px;padding:6px 4px;background:linear-gradient(180deg,var(--ab-pb2),var(--ab-pb));box-shadow:0 0 0 2px #15181c,0 0 0 4px var(--ab-rim),0 0 0 5px #2b333c,0 4px 6px rgba(0,0,0,.45);margin:5px 0 3px}
+.pb[aria-pressed=true] .pbw{transform:translateY(1px);box-shadow:0 0 0 2px #15181c,0 0 0 4px var(--ab-rim),0 0 0 5px #2b333c,0 2px 3px rgba(0,0,0,.45)}
+.lp{font:700 10px/1 "B612",sans-serif;letter-spacing:.04em;border:0;margin:1px 2px;border-radius:2px}
+.lp.w{color:#fff;border:0;text-shadow:0 0 4px rgba(255,255,255,.65)}
+.lp.b{color:#4fc3ff;text-shadow:0 0 5px rgba(79,195,255,.8)}
+.lp.g{color:#4dff5a;text-shadow:0 0 5px rgba(77,255,90,.75)}
+.lp.a{color:#ffae2b;text-shadow:0 0 5px rgba(255,174,43,.8)}
+.lp.on{background:#4dff5a;box-shadow:0 0 6px #4dff5a}
+.lp:empty:not(.on){background:rgba(255,255,255,.025)}
+/* páčkové přepínače */
+.sel{min-width:58px;gap:5px}.swr{display:flex;align-items:center;gap:6px}
+.sw{position:relative;padding-left:24px;gap:0}
+.sw::before{content:"";position:absolute;left:7px;top:7px;bottom:7px;width:9px;border-radius:5px;background:#1a1f25;box-shadow:inset 0 1px 3px #000,0 0 0 1px rgba(255,255,255,.18)}
+.sw button{position:relative;background:transparent;border:0;color:#dfe6ec;text-align:left;min-width:42px;min-height:26px;padding:2px 4px;font:700 9.5px "B612",sans-serif;border-radius:3px}
+.sw button:hover{background:rgba(255,255,255,.08)}
+.sw button[aria-pressed=true]{background:transparent;color:#fff;box-shadow:none}
+.sw button[aria-pressed=true]::before{content:"";position:absolute;left:-23px;top:50%;width:19px;height:19px;margin-top:-9.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#d5dbe1 30%,#8e98a2 70%,#4f5861);box-shadow:0 2px 4px rgba(0,0,0,.65)}
+.sw.h{padding-left:0}.sw.h::before{display:none}.sw.h button{text-align:center;border:1px solid rgba(255,255,255,.35)}.sw.h button[aria-pressed=true]{background:#e8edf2;color:#111}.sw.h button[aria-pressed=true]::before{display:none}
+/* otočný přepínač (ADIRS, X BLEED, ND MODE, RANGE, ENG MODE) */
+.rot .sw{padding-left:4px}.rot .sw::before{display:none}.rot .sw button[aria-pressed=true]::before{display:none}
+.rot .sw button[aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.rk{flex:none;width:34px;height:34px;border-radius:50%;position:relative;background:radial-gradient(circle at 40% 35%,#4a525b,#1b1f24 70%);box-shadow:0 0 0 3px #2a3038,0 3px 6px rgba(0,0,0,.6)}
+.rk::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:4px;margin-top:-2px;border-radius:2px;background:#f2f4f6;transform-origin:0 50%;transform:rotate(var(--a));transition:transform .15s}
+/* páky (klapky, spoilery) */
+.lever .sw::before{width:11px;left:6px;background:#111418}
+.lever .sw button[aria-pressed=true]::before{border-radius:3px;width:30px;height:14px;margin-top:-7px;left:-26px;background:linear-gradient(180deg,#f1f3f5,#9aa3ac)}
+/* požární tlačítka – červená, pod krytem */
+.firegrp{display:grid;justify-items:center;gap:3px}
+.tst{min-width:78px;min-height:58px;border-radius:3px;border:0;padding:6px 8px;background:linear-gradient(180deg,#3a1517,#250c0d);color:#ff8a80;box-shadow:0 0 0 2px #15181c,0 0 0 5px #b8323a,0 0 0 6px #3a0f12,0 4px 6px rgba(0,0,0,.45);margin:6px}
+.tst .tl{font:700 11px/1.15 "B612",sans-serif}.tst small{color:#e8c9c6;font-size:8.5px}
+.tst:active,.tst.lit{background:radial-gradient(circle,#ff3b30,#b0101a);color:#fff}
+.tst.toc{min-width:70px;min-height:50px;border-radius:3px;background:linear-gradient(180deg,var(--ab-pb2),var(--ab-pb));color:#fff;box-shadow:0 0 0 2px #15181c,0 0 0 4px var(--ab-rim),0 3px 5px rgba(0,0,0,.45);font:700 10px/1.2 "B612",sans-serif}
+.orow.fire{gap:14px}
+/* displeje a okénka */
+.dsp{background:#020304;border:0;border-radius:6px;box-shadow:0 0 0 7px #1b1f24,0 0 0 9px #3b444e,0 8px 18px rgba(0,0,0,.45);margin:9px}
+.dsp.off{color:#3c4650}
+.vdisp,.win{background:#0b0b0b;color:#ffae2b;text-shadow:0 0 6px rgba(255,174,43,.55);box-shadow:inset 0 2px 4px #000,0 0 0 2px #2a3038;border:0;border-radius:2px}
+.kb{background:linear-gradient(180deg,#3d444c,#272c32);border:1px solid #111418;color:#f1f4f7;box-shadow:0 2px 0 #111418,inset 0 1px 0 rgba(255,255,255,.15);border-radius:4px}
+.kb:active{transform:translateY(1px);box-shadow:0 1px 0 #111418}
+.mwb{width:60px;height:48px;border-radius:3px;background:linear-gradient(180deg,#2d3237,#1c1f23);border:0;color:#4b535c;box-shadow:0 0 0 2px #15181c,0 0 0 4px var(--ab-rim),0 3px 5px rgba(0,0,0,.45);margin:4px}
+.mwb.r{background:#e0141c;color:#fff;box-shadow:0 0 0 2px #15181c,0 0 0 4px var(--ab-rim),0 0 14px #ff2a2a}
+.mwb.a{background:#ffae2b;color:#2a1a00;box-shadow:0 0 0 2px #15181c,0 0 0 4px var(--ab-rim),0 0 14px #ffae2b}
+.mwcol{display:grid;gap:10px;justify-items:center}
+/* overhead: rozložení jako v A320neo (levý sloupec ADIRS/OXY, střed FIRE→FUEL→ELEC→AIR COND→ANTI ICE, dole EXT LT · APU · SIGNS) */
+#ovhPanels{grid-template-columns:minmax(0,.9fr) minmax(0,2.2fr) minmax(0,.45fr);grid-template-areas:"adirs fire blank" "adirs fuel blank" "oxy elec blank" "oxy air blank" "oxy ice blank" "extlt extlt extlt" "apu signs signs"}
+#ovhPanels .a-adirs{grid-area:adirs}#ovhPanels .a-oxy{grid-area:oxy}#ovhPanels .a-fire{grid-area:fire}#ovhPanels .a-fuel{grid-area:fuel}#ovhPanels .a-elec{grid-area:elec}
+#ovhPanels .a-air{grid-area:air}#ovhPanels .a-ice{grid-area:ice}#ovhPanels .a-extlt{grid-area:extlt}#ovhPanels .a-apu{grid-area:apu}#ovhPanels .a-signs{grid-area:signs}#ovhPanels .a-blank{grid-area:blank}
+#ovhPanels .a-adirs .orow{flex-direction:column;align-items:center}
+@media(min-width:1180px){#ovhPanels{grid-template-areas:"adirs fire blank" "adirs fuel blank" "adirs elec blank" "oxy air blank" "oxy ice blank" "extlt extlt apu" "signs signs signs"}#ovhPanels .a-adirs .orow{flex-direction:row}}
+@media(max-width:760px){#ovhPanels{grid-template-columns:minmax(0,1fr);grid-template-areas:"fire" "elec" "adirs" "fuel" "air" "ice" "apu" "extlt" "signs" "oxy"}#ovhPanels .a-blank{display:none}#ovhPanels .a-adirs .orow{flex-direction:row}.opn .orow.nw{flex-wrap:wrap}}
+/* hlavní přístrojová deska (pedestal pohled): ISIS | E/WD nad SD | AUTO BRK + podvozek */
+.ecam.mip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px) minmax(0,1fr);gap:14px;align-items:start;background:linear-gradient(180deg,#56677b,#475668);border:6px solid #1d232b;border-radius:10px;padding:12px}
+.ecamcol{display:grid;gap:6px}.ecamcol .dsp{min-height:190px}
+.mip .isis{align-self:center}.mip .abrk{align-self:center}
+.gear{display:grid;justify-items:center;gap:4px;margin-top:12px}.glev{width:22px;height:70px;border-radius:4px;background:#1a1f25;box-shadow:inset 0 1px 3px #000;position:relative}
+.glev i{position:absolute;left:-9px;bottom:4px;width:40px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#c8ced4 55%,#7b858f)}
+@media(max-width:900px){.ecam.mip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ecamcol{grid-column:1/-1;order:-1}}
+/* glareshield: MASTER CPT | EFIS CPT | FCU | EFIS F/O | MASTER F/O */
+#v-ped .glare{grid-template-columns:minmax(0,.45fr) minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,1.3fr) minmax(0,.45fr);border-radius:18px 18px 6px 6px}
+@media(max-width:1180px){#v-ped .glare{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}#v-ped .glare .fcu{grid-column:1/-1;order:-1}#v-ped .glare .a-mw0{order:1}#v-ped .glare .a-mw1{order:4}}
+@media(max-width:600px){#v-ped .glare{grid-template-columns:minmax(0,1fr)}}
+.fcu{background:var(--ab-screw) 5px 5px/9px 9px no-repeat,var(--ab-screw) calc(100% - 5px) 5px/9px 9px no-repeat,linear-gradient(180deg,#5f7084,#4c5b6c)}
+/* pedestal: ECAM CP nahoře, SPEED BRAKE | THRUST + TRIM | FLAPS, pod tím ENG, pak ATC/TCAS a PARK BRK */
+#v-ped .pedp{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"ecp ecp ecp" "spd thr flp" "eng eng eng" "atc atc park" "mini mini mini"}
+#v-ped .pedp .a-ecp{grid-area:ecp}#v-ped .pedp .a-spd{grid-area:spd}#v-ped .pedp .a-thr{grid-area:thr}#v-ped .pedp .a-flp{grid-area:flp}#v-ped .pedp .a-eng{grid-area:eng}
+#v-ped .pedp .a-atc{grid-area:atc}#v-ped .pedp .a-park{grid-area:park}#v-ped .pedp .ovhmini{grid-area:mini}
+@media(max-width:600px){#v-ped .pedp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ecp ecp" "thr thr" "spd flp" "eng eng" "park park" "atc atc" "mini mini"}#v-ped .pedp .orow.nw{flex-wrap:wrap}}
+.thr{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
+.tl{display:flex;gap:10px;padding:8px 14px;background:#1a1f25;border-radius:8px;box-shadow:inset 0 2px 5px #000}
+.tl i{display:block;width:16px;height:84px;border-radius:4px;background:linear-gradient(90deg,#5d666f,#c9d0d6,#5d666f);position:relative}
+.tl i::after{content:"";position:absolute;left:-6px;right:-6px;top:52px;height:16px;border-radius:4px;background:linear-gradient(180deg,#30363c,#14171a)}
+.tlg{display:grid;font:700 8.5px "B612",sans-serif;color:#dfe6ec;align-content:space-between;padding:6px 0}
+/* MCDU – rámeček v barvě panelu Airbusu */
+.mcdu{background:linear-gradient(180deg,#66788d,#526274);box-shadow:0 0 0 6px #1d232b,0 14px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.22)}
+.screen{border-color:#1b1f24;box-shadow:0 0 0 .5cqi #3b444e}
+@media(max-width:600px){.pb{width:56px}.pbw{width:46px;height:46px}.tst{min-width:68px}}
+#v-ped .glare{order:1}#v-ped .ecam.mip{order:2}#v-ped .pedp{order:3}#v-ped .ovh-chk{order:4}
+.lever .sw{padding-left:30px}.lever .sw::before{left:9px}.lever .sw button[aria-pressed=true]::before{width:24px;left:-27px}
+@media(max-width:600px){#v-ped .glare{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#v-ped .glare .opn:not(.mwc){grid-column:1/-1}#v-ped .glare .a-mw0,#v-ped .glare .a-mw1{order:0}.mwcol{grid-auto-flow:column}}
+/* --- doladění podle fotek skutečného kokpitu (v9b) --- */
+:root{--ab-p1:#66768a;--ab-p2:#566577}
+.lp.w{color:#fff;border:1.5px solid #fff;margin:1px 5px;box-shadow:0 0 4px rgba(255,255,255,.5)}
+.lp.b{color:#5cc8ff;border:1.5px solid #5cc8ff;margin:1px 5px;box-shadow:0 0 5px rgba(92,200,255,.6)}
+.lp:empty:not(.on){background:radial-gradient(circle,rgba(255,255,255,.16) 0 1.6px,transparent 2.2px) 35% 50%/8px 8px no-repeat,radial-gradient(circle,rgba(255,255,255,.16) 0 1.6px,transparent 2.2px) 65% 50%/8px 8px no-repeat}
+.pbw .lp:last-child:empty{background:none}
+.rk{background:radial-gradient(circle at 38% 32%,#ffffff,#e3e7eb 45%,#a7b0b8 80%,#6f7880);box-shadow:0 0 0 3px #2a3038,0 3px 6px rgba(0,0,0,.6)}
+.rk::after{background:#2b3138;height:3px;margin-top:-1.5px}
+.syn{position:relative}.syn::before{content:"";position:absolute;left:4%;right:4%;top:30px;height:2px;background:#86e08a;box-shadow:0 0 3px rgba(134,224,138,.5);z-index:0}
+.syn>*{position:relative;z-index:1}
+.gl.big{font-size:12px;letter-spacing:.1em}
+.fh{width:84px;height:54px;border-radius:4px;display:grid;place-content:center;text-align:center;background:linear-gradient(180deg,#a8242b,#7a1218);box-shadow:0 0 0 3px #1c1f23,0 4px 7px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.18);color:#3a0a0d;font:700 15px/1 "B612",sans-serif;letter-spacing:.08em}
+.fh small{font-size:8px;letter-spacing:.1em;margin-top:3px}
+.fh.lit{background:radial-gradient(circle,#ff5a4f,#d0141c);color:#fff;box-shadow:0 0 0 3px #1c1f23,0 0 18px #ff3b30}
+.firegrp .tst{min-width:52px;min-height:40px;border-radius:50%;width:52px;height:52px;padding:0;background:radial-gradient(circle at 40% 35%,#3b4148,#16191c);color:#fff;font:700 10px/1.1 "B612",sans-serif;box-shadow:0 0 0 2px #15181c,0 0 0 4px var(--ab-rim),0 3px 5px rgba(0,0,0,.45);display:grid;place-content:center;margin:6px}
+.firegrp .tst small{font-size:7.5px;color:#c9d0d6}
+.firegrp .tst:active{background:radial-gradient(circle,#5a6270,#2a2f35)}
+/* overhead – 4 sloupce: levý (ADIRS, OXYGEN), střed (FIRE→FUEL→ELEC→AIR COND→ANTI ICE), pravý (záslepka), dole EXT LT · APU · SIGNS */
+#ovhPanels{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,.55fr);grid-template-areas:"adirs fire fire blank" "adirs fuel fuel blank" "oxy elec elec blank" "oxy air air blank" "oxy ice ice blank" "extlt extlt apu signs"}
+#ovhPanels .a-adirs .orow{flex-direction:row;flex-wrap:wrap}
+@media(max-width:1180px) and (min-width:761px){#ovhPanels{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"adirs fire fire" "adirs fuel fuel" "oxy elec elec" "oxy air air" "oxy ice ice" "extlt extlt extlt" "apu signs signs"}#ovhPanels .a-blank{display:none}}
+@media(max-width:760px){#ovhPanels{grid-template-columns:minmax(0,1fr);grid-template-areas:"fire" "elec" "adirs" "fuel" "air" "ice" "apu" "extlt" "signs" "oxy"}}
+/* pedestal podle skutečného A320: ECAM CP → páky tahu s trimem → ENG + ATC/TCAS → zadní část SPEED BRAKE · PARK BRK · FLAPS */
+#v-ped .pedp{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"ecp ecp ecp" "thr thr thr" "eng eng atc" "spd park flp" "mini mini mini"}
+@media(max-width:900px){#v-ped .pedp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ecp ecp" "thr thr" "eng eng" "atc atc" "spd flp" "park park" "mini mini"}#v-ped .pedp .orow.nw{flex-wrap:wrap}}
+/* MCDU – kontrolky nahoře, hranaté klávesy písmen jako na skutečné jednotce */
+.ann{display:flex;justify-content:center;gap:3cqi;margin:-1.5cqi 0 1.5cqi}
+.ann span{font:700 2.2cqi/1 "B612",sans-serif;color:#5b4a2e;background:#2a2622;border-radius:1cqi;padding:.6cqi 1.6cqi;box-shadow:inset 0 1px 2px #000}
+.k.al{border-radius:1.4cqi;aspect-ratio:1}
+.k{background:linear-gradient(180deg,#30353b,#1f2327);box-shadow:0 .5cqi 0 #101317,inset 0 1px 0 rgba(255,255,255,.14),0 0 0 .35cqi #3c454f}
 </style>
 </head>
 <body>
@@ -324,7 +449,7 @@ body.exam{padding-bottom:70px}body.exam .noexam{display:none!important}
  <div class="lesson" id="pedLesson" hidden></div>
  <div class="ovh-hint" id="pedHint" hidden></div>
  <div class="clr-card" id="pedClr"></div>
- <div class="ovh-grid"><div class="ecam" id="pedEcam"></div><div class="ovh-panels glare" id="pedGlare"></div>
+ <div class="ovh-grid"><div class="ecam mip" id="pedEcam"></div><div class="ovh-panels glare" id="pedGlare"></div>
   <div class="ovh-panels pedp" id="pedMain"></div><aside class="side ovh-chk noexam" id="pedChk"></aside></div>
 </div>
 <div id="v-tko" class="view" hidden>
@@ -349,7 +474,7 @@ body.exam{padding-bottom:70px}body.exam .noexam{display:none!important}
 <section aria-label="MCDU">
 <div class="lesson" id="lessonBar" hidden></div>
 <div class="mcdu" id="mcdu">
- <div class="top"><div class="lsks" id="lskL"></div><div class="screen" id="screen" aria-live="polite"></div><div class="lsks" id="lskR"></div></div>
+ <div class="ann" aria-hidden="true"><span>FM1</span><span>IND</span><span>RDY</span><span>FM2</span></div><div class="top"><div class="lsks" id="lskL"></div><div class="screen" id="screen" aria-live="polite"></div><div class="lsks" id="lskR"></div></div>
  <div class="keys" id="keys"></div>
 </div>
 <div class="sim noexam">
@@ -374,14 +499,14 @@ body.exam{padding-bottom:70px}body.exam .noexam{display:none!important}
 <div id="cert" hidden></div>
 <div id="atcPop" class="atc-pop" hidden></div>
 <footer class="status" style="padding:0 16px 24px">Cvičná aplikace · letiště a dráhy jsou skutečné, procedury, frekvence a počasí vymyšlené · Not for real world navigation</footer>
-<script src="sound.js?v=8"></script>
-<script src="flightgen.js?v=8"></script>
-<script src="app.js?v=8"></script>
-<script src="cockpit.js?v=8"></script>
-<script src="ped.js?v=8"></script>
-<script src="exam.js?v=8"></script>
-<script src="tko.js?v=8"></script>
-<script src="extras.js?v=8"></script>
-<script src="shell.js?v=8"></script>
+<script src="sound.js?v=9"></script>
+<script src="flightgen.js?v=9"></script>
+<script src="app.js?v=9"></script>
+<script src="cockpit.js?v=9"></script>
+<script src="ped.js?v=9"></script>
+<script src="exam.js?v=9"></script>
+<script src="tko.js?v=9"></script>
+<script src="extras.js?v=9"></script>
+<script src="shell.js?v=9"></script>
 </body>
 </html>

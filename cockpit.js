@@ -70,22 +70,23 @@ let hintMsg='',hintT=0;function hint(m){hintMsg=m;hintT=Date.now();SND.caution()
 /* ---------- render ---------- */
 const lamp=l=>l?`<span class="lp ${l[1]}">${l[0]}</span>`:'<span class="lp"></span>';
 const pb=id=>{const p=PB[id];return `<button class="pb" data-pb="${id}" aria-pressed="${p[1]()}"><span class="pbw">${lamp(p[3]())}${lamp(p[4]())}</span><span class="pbl">${p[0]}</span></button>`};
-const sel=id=>{const s=SEL[id];return `<div class="sel" data-sel="${id}"><span class="pbl">${s[0]}</span><div class="sw">${s[1].map(o=>`<button data-v="${o}" aria-pressed="${O[id]===o}">${o}</button>`).join('')}</div></div>`};
-const irs=i=>`<div class="sel irs" data-ir="${i}"><span class="pbl">IR ${i+1}</span><div class="lamps">${lamp(O.ir[i]>0&&O.irT[i]>0&&dc()?['ALIGN','w']:null)}${lamp(O.onBat[i]>0?['ON BAT','a']:null)}</div><div class="sw">${IRS.map((o,k)=>`<button data-v="${k}" aria-pressed="${O.ir[i]===k}">${o}</button>`).join('')}</div></div>`;
-const test=(id,lab)=>`<button class="tst" data-test="${id}">${lab}<small>podrž</small></button>`;
-function panels(){return[
- ['ELEC',`<div class="bat">${[1,2].map(n=>`<div class="vdisp" data-id="batv">BAT ${n}<b>${dc()||true?batV(n).toFixed(1):''} V</b></div>`).join('')}</div>
-  <div class="orow">${pb('bat1')}${pb('bat2')}</div><div class="orow">${pb('gen1')}${pb('apuGen')}${pb('ext')}${pb('gen2')}</div>
-  <label class="gpu"><input type="checkbox" id="gpuChk" ${O.gpu?'checked':''}> Pozemní zdroj (GPU) připojen</label>`],
- ['APU',`<div class="orow">${pb('apuMaster')}${pb('apuStart')}</div><div class="orow">${test('apuFire','APU FIRE TEST')}</div>`],
- ['ADIRS',`<div class="orow">${irs(0)}${irs(2)}${irs(1)}</div>`],
- ['FUEL',`<div class="orow">${pb('pL1')}${pb('pL2')}${pb('pC1')}${pb('pC2')}${pb('pR1')}${pb('pR2')}</div>`],
- ['AIR COND',`<div class="orow">${pb('pack1')}${pb('bleed1')}${sel('xbleed')}${pb('apuBleed')}${pb('bleed2')}${pb('pack2')}</div>`],
- ['ANTI ICE',`<div class="orow">${pb('wai')}${pb('eai1')}${pb('eai2')}${sel('probe')}</div>`],
- ['ENG FIRE',`<div class="orow">${test('eng1Fire','ENG 1 FIRE TEST')}${test('eng2Fire','ENG 2 FIRE TEST')}</div>`],
- ['EXT LT',`<div class="orow">${['strobe','beacon','wing','navlogo','rwyto','landL','landR','nose'].map(sel).join('')}</div>`],
- ['SIGNS',`<div class="orow">${['belts','smoke','emer'].map(sel).join('')}</div>`],
- ['OXYGEN',`<div class="orow">${pb('crewOxy')}</div>`]]}
+const ROT={xbleed:1};const rk=(n,k)=>`<span class="rk" style="--a:${n>1?Math.round(-50+100*k/(n-1)):0}deg" aria-hidden="true"></span>`;
+const sel=id=>{const s=SEL[id],r=ROT[id];return `<div class="sel${r?' rot':''}" data-sel="${id}"><span class="pbl">${s[0]}</span><div class="swr">${r?rk(s[1].length,Math.max(0,s[1].indexOf(O[id]))):''}<div class="sw">${s[1].map(o=>`<button data-v="${o}" aria-pressed="${O[id]===o}">${o}</button>`).join('')}</div></div></div>`};
+const irs=i=>`<div class="sel irs rot" data-ir="${i}"><span class="pbl">IR ${i+1}</span><div class="lamps">${lamp(O.ir[i]>0&&O.irT[i]>0&&dc()?['ALIGN','w']:null)}${lamp(O.onBat[i]>0?['ON BAT','a']:null)}</div><div class="swr">${rk(3,O.ir[i])}<div class="sw">${IRS.map((o,k)=>`<button data-v="${k}" aria-pressed="${O.ir[i]===k}">${o}</button>`).join('')}</div></div></div>`;
+const test=(id,lab,aria)=>`<div class="firegrp"><span class="gl big">${lab}</span><div class="fh" data-fh="${id}" aria-hidden="true"><b>FIRE</b><small>PUSH</small></div><button class="tst" data-test="${id}" aria-label="${aria||lab} – podrž">TEST<small>podrž</small></button></div>`;
+function panels(){return[ // pořadí a oblasti podle skutečného overheadu A320neo (levý sloupec / střed / spodní řada)
+ ['ADIRS',`<div class="orow">${irs(0)}${irs(2)}${irs(1)}</div>`,'adirs'],
+ ['OXYGEN',`<div class="orow">${pb('crewOxy')}</div>`,'oxy'],
+ ['FIRE',`<div class="orow fire">${test('eng1Fire','ENG 1','ENG 1 FIRE TEST')}${test('apuFire','APU','APU FIRE TEST')}${test('eng2Fire','ENG 2','ENG 2 FIRE TEST')}</div>`,'fire'],
+ ['FUEL',`<div class="orow nw syn"><div class="grp"><span class="gl">L TK PUMPS</span><div class="orow">${pb('pL1')}${pb('pL2')}</div></div><div class="grp"><span class="gl">CTR TK PUMPS</span><div class="orow">${pb('pC1')}${pb('pC2')}</div></div><div class="grp"><span class="gl">R TK PUMPS</span><div class="orow">${pb('pR1')}${pb('pR2')}</div></div></div>`,'fuel'],
+ ['ELEC',`<div class="bat">${[1,2].map(n=>`<div class="vdisp" data-id="batv">BAT ${n}<b>${batV(n).toFixed(1)} V</b></div>`).join('')}</div>
+  <div class="orow">${pb('bat1')}${pb('bat2')}</div><div class="orow nw syn">${pb('gen1')}${pb('apuGen')}${pb('ext')}${pb('gen2')}</div>
+  <label class="gpu"><input type="checkbox" id="gpuChk" ${O.gpu?'checked':''}> Pozemní zdroj (GPU) připojen</label>`,'elec'],
+ ['AIR COND',`<div class="orow nw syn">${pb('bleed1')}${pb('apuBleed')}${pb('bleed2')}</div><div class="orow nw">${pb('pack1')}${sel('xbleed')}${pb('pack2')}</div>`,'air'],
+ ['ANTI ICE',`<div class="orow nw">${pb('wai')}${pb('eai1')}${pb('eai2')}${sel('probe')}</div>`,'ice'],
+ ['EXT LT',`<div class="orow">${['strobe','beacon','wing','navlogo','rwyto','landL','landR','nose'].map(sel).join('')}</div>`,'extlt'],
+ ['APU',`<div class="orow">${pb('apuMaster')}${pb('apuStart')}</div>`,'apu'],
+ ['SIGNS',`<div class="orow">${['belts','smoke','emer'].map(sel).join('')}</div>`,'signs']]}
 function ecam(){
  if(!ac()){return `<div class="dsp off">${dc()?'<span>ECAM bez AC napájení</span><small>zapni EXT PWR nebo APU GEN</small>':'<span>tma – cold & dark</span>'}</div><div class="dsp off"></div>`}
  const fob=fuelKg(),memo=[];
@@ -151,7 +152,8 @@ function chk(){const c=checks(),ok=c.filter(x=>x[1]).length;$('ovhChk').innerHTM
 /* ---------- hlavní render ---------- */
 const setH=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}};
 function render(){lessonTick();const root=$('ovhPanels');if(!root)return;
- setH(root,panels().map(([t,h])=>`<section class="opn"><h3>${t}</h3>${h}</section>`).join(''));
+ setH(root,panels().map(([t,h,a])=>`<section class="opn a-${a}"><h3>${t}</h3>${h}</section>`).join('')+'<div class="opn blank a-blank" aria-hidden="true"></div>');
+ root.querySelectorAll('[data-fh]').forEach(e=>e.classList.toggle('lit',O.fireTest===e.dataset.fh));
  setH($('ecam'),ecam());
  const hb=$('ovhHint');hb.textContent=Date.now()-hintT<4000?hintMsg:'';hb.hidden=!hb.textContent;
  document.querySelectorAll('#v-ovh .hl').forEach(e=>e.classList.remove('hl'));lessonBar();
